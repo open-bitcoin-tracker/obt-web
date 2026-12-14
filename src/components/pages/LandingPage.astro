@@ -142,8 +142,12 @@ const href = (path: string) => getRelativeLocaleUrl(lang, path);
     --color-divider: #d5d6cc;
     --color-ink-rgb: 37 39 34;
   }
-  :global(html:not(.dark)) .chart-copy,
   :global(html:not(.dark)) .app-copy { background: #fff; }
+  /* A third colour, neither page nor card, sets the price card's copy panel
+     and the Android card's phone strip apart. */
+  .landing-main { --landing-tint: #e4e5da; }
+  :global(html.dark) .landing-main { --landing-tint: var(--color-accent-soft); }
+  .chart-copy { background: var(--landing-tint); }
   /* The whole price card shares one surface, set apart from the page. */
   .chart-feature :global(.bitcoin-preview) { background: transparent; }
   :global(html:not(.dark)) .chart-feature { background: #fff; }
@@ -205,12 +209,7 @@ const href = (path: string) => getRelativeLocaleUrl(lang, path);
   .tool-link:hover .app-action > span { transform: translate(2px, -2px); }
   .app-description { color: var(--color-ink-muted); font-size: .875rem; line-height: 1.75; margin-top: 1.2rem; }
   .app-trust { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.25rem; color: var(--color-ink-muted); font-size: .8125rem; }
-  .app-preview { position: relative; min-height: 400px; display: flex; justify-content: center; align-items: start; overflow: hidden; background: var(--color-paper); padding-top: 2.25rem; }
-  /* On wider screens the chart card's copy panel uses the paper colour, like
-     the Android page's privacy cards and the app card's preview strip. */
-  @media (min-width: 701px) {
-    .chart-copy, :global(html:not(.dark)) .chart-copy { background: var(--color-paper); }
-  }
+  .app-preview { position: relative; min-height: 400px; display: flex; justify-content: center; align-items: start; overflow: hidden; background: var(--landing-tint); padding-top: 2.25rem; }
   .phone-frame { position: absolute; top: 2.25rem; width: 235px; border: 5px solid #252722; border-radius: 30px; overflow: hidden; box-shadow: 0 20px 35px #0002; transform: rotate(5deg); }
   .phone-frame :global(img) { display: block; width: 100%; height: auto; }
   @media (min-width: 1450px) { .masthead { padding-right: 0; } }
@@ -264,10 +263,7 @@ const href = (path: string) => getRelativeLocaleUrl(lang, path);
     .app-copy h2 { order: 1; font-size: 2rem; line-height: 1.1; letter-spacing: normal; max-width: none; }
     .app-platform { order: 2; margin-top: .1rem; padding-bottom: .8rem; font-size: 1rem; }
     /* The phone runs off the top edge so the screen reads larger. */
-    /* On phones the card sits straight on the page, so it needs the darker
-       colour to stand apart from the paper-coloured page behind it. */
-    .app-preview { order: 3; min-height: 0; height: 390px; padding-top: 0; border: 1px solid var(--color-divider); background: #e4e5da; }
-    :global(html.dark) .app-preview { background: var(--color-accent-soft); }
+    .app-preview { order: 3; min-height: 0; height: 390px; padding-top: 0; border: 1px solid var(--color-divider); }
     .phone-frame { position: relative; top: -1.25rem; flex: none; width: 215px; height: max-content; border-width: 4px; border-radius: 26px; }
     .app-trust { order: 4; margin-top: 0; padding-top: 1.1rem; font-size: .875rem; }
     .app-description, .app-action { display: none; }
