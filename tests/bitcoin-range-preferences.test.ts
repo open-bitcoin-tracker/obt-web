@@ -337,33 +337,40 @@ test('blocked storage and failed writes preserve working controls', async () => 
   }
 });
 
-test('the marker point follows pointer and keyboard inspection and disappears on release', async () => {
+test('the marker point follows pointer and keyboard inspection and rests on the latest point on release', async () => {
   const p = page(new Map());
   await p.ready();
   const chart = p.root.querySelector('[data-chart]');
   const marker = p.root.querySelector('[data-chart-marker]');
   const point = p.root.querySelector('[data-chart-marker-point]');
   const waves = p.root.querySelector('[data-chart-marker-waves]');
+  const line = p.root.querySelector('[data-chart-marker-line]');
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Home' }));
   assert.equal(marker.attributes.visibility, 'visible');
   assert.equal(waves.hidden, false);
-  assert.match(point.attributes.transform, /^translate\(0 /);
-  assert.match(waves.style.transform, /^translate3d\(0px, /);
+  assert.match(point.attributes.transform, /^translate\(14 /);
+  assert.match(waves.style.transform, /^translate3d\(14px, /);
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'End' }));
-  assert.match(point.attributes.transform, /^translate\(100 /);
-  assert.match(waves.style.transform, /^translate3d\(100px, /);
+  assert.match(point.attributes.transform, /^translate\(76 /);
+  assert.match(waves.style.transform, /^translate3d\(76px, /);
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
-  assert.equal(marker.attributes.visibility, 'hidden');
-  assert.equal(waves.hidden, true);
+  const resting = () => {
+    assert.equal(marker.attributes.visibility, 'visible');
+    assert.match(point.attributes.transform, /^translate\(76 /);
+    assert.equal(line.attributes.visibility, 'hidden');
+    // This page prefers reduced motion, so the resting dot keeps still.
+    assert.equal(waves.hidden, true);
+  };
+  resting();
   chart.dispatchEvent(Object.assign(new Event('pointermove'), { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 50 }));
-  assert.equal(marker.attributes.visibility, 'hidden');
+  resting();
   chart.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientX: 0 }));
-  assert.equal(marker.attributes.visibility, 'visible');
+  assert.match(point.attributes.transform, /^translate\(14 /);
+  assert.equal(line.attributes.visibility, 'inherit');
   chart.dispatchEvent(Object.assign(new Event('pointermove'), { pointerId: 1, pointerType: 'touch', clientX: 100 }));
-  assert.match(point.attributes.transform, /^translate\(100 /);
+  assert.match(point.attributes.transform, /^translate\(76 /);
   chart.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1, pointerType: 'touch' }));
-  assert.equal(marker.attributes.visibility, 'hidden');
-  assert.equal(waves.hidden, true);
+  resting();
   p.close();
 });
 
@@ -376,15 +383,15 @@ test('a mouse inspects the chart on hover and keeps the point after a click unti
   const mouse = (type: string, clientX = 0) => chart.dispatchEvent(Object.assign(new Event(type), { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX }));
   mouse('pointermove', 0);
   assert.equal(marker.attributes.visibility, 'visible');
-  assert.match(point.attributes.transform, /^translate\(0 /);
+  assert.match(point.attributes.transform, /^translate\(14 /);
   assert.notEqual(p.root.querySelector('[data-price-change]').textContent, '');
   mouse('pointermove', 100);
-  assert.match(point.attributes.transform, /^translate\(100 /);
+  assert.match(point.attributes.transform, /^translate\(76 /);
   mouse('pointerdown', 100);
   mouse('pointerup', 100);
   assert.equal(marker.attributes.visibility, 'visible');
   mouse('pointerleave');
-  assert.equal(marker.attributes.visibility, 'hidden');
+  assert.match(point.attributes.transform, /^translate\(76 /);
   assert.equal(p.root.querySelector('[data-price-change]').textContent, '');
   p.close();
 });
@@ -611,6 +618,10 @@ test('high/low labels start on, follow the switch, persist, and describe the ext
   assert.equal(JSON.parse(storage.get('bitcoin-tracker-display')!).showHighLow, false);
   assert.equal(extremes.dataset.visible, 'false');
   assert.doesNotMatch(description(), /High:/);
+  // The range's opening price stays labelled with the high/low labels off.
+  const start = p.root.querySelector('[data-chart-start]');
+  assert.equal(start.dataset.visible, 'true');
+  assert.match(start.querySelector('[data-chart-extreme-value]').textContent, /^\$/);
   p.close();
   // Turning the labels off is remembered over the default.
   const restored = page(storage);

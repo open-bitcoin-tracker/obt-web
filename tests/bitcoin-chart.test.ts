@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartPaths, chartPositions, chartViewport, compactPositions, extremeIndices, liveViewport, nearestHistoryIndex } from '../src/lib/bitcoin-chart.ts';
+import { chartPaths, chartPositions, chartViewport, compactPositions, curveYAt, extremeIndices, fillCornerFades, liveViewport, nearestHistoryIndex } from '../src/lib/bitcoin-chart.ts';
 
 test('dense paths preserve each column’s extrema, timestamps and both endpoints', () => {
   const positions = Array.from({ length: 1000 }, (_, i) => ({ x: i / 100, y: Math.sin(i) * 100 }));
@@ -69,4 +69,16 @@ test('live ticks keep the history frame and only grow it, with headroom, when th
     const next = liveViewport(history, { time: 5, price }, 'linear', below);
     assert.deepEqual([next.bottom, next.top], [below.bottom, below.top]);
   }
+});
+
+test('fill corner fades run from the corner to the diagonal between the curve at the edge and the bottom', () => {
+  const positions = [{ x: -10, y: 40 }, { x: 10, y: 60 }, { x: 50, y: 20 }, { x: 90, y: 100 }, { x: 110, y: 0 }];
+  assert.equal(curveYAt(positions, 10), 60);
+  assert.equal(curveYAt(positions, 30), 40);
+  const { left, right } = fillCornerFades(positions, 100, 100, { left: 10, right: 10 }, 40);
+  // The left curve sits 40px above the bottom, so the diagonal runs from (10, 60) to (50, 100).
+  assert.deepEqual({ x1: left.x1, y1: left.y1 }, { x1: 10, y1: 100 });
+  assert.ok(Math.abs(left.x2 - 30) < 1e-9 && Math.abs(left.y2 - 80) < 1e-9, JSON.stringify(left));
+  // The right curve touches the bottom, so there is no fill there to fade.
+  assert.deepEqual(right, { x1: 90, y1: 100, x2: 90, y2: 100 });
 });

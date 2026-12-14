@@ -75,13 +75,52 @@ export function extremeIndices(points: HistoryPoint[]): { high: number; low: num
   return high === low ? undefined : { high, low };
 }
 
-export function chartPositions(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport) {
+/** Horizontal room, in pixels, kept free on each side of the plotted range. */
+export interface ChartInset { left: number; right: number }
+
+// The price page keeps the curve clear of both edges, so the start dot and the resting live dot show whole.
+export const PRICE_CHART_INSET: ChartInset = { left: 14, right: 24 };
+/** How far, in pixels along the bottom, the price page's fill fades in from each plot edge. */
+export const PRICE_CHART_FILL_FADE = 72;
+
+export interface FadeVector { x1: number; y1: number; x2: number; y2: number }
+
+/** The curve's height at `x`, interpolated between positions in time order. */
+export function curveYAt(positions: { x: number; y: number }[], x: number): number | undefined {
+  if (!positions.length) return undefined;
+  if (x <= positions[0].x) return positions[0].y;
+  for (let i = 1; i < positions.length; i++) {
+    const b = positions[i];
+    if (b.x < x) continue;
+    const a = positions[i - 1];
+    return b.x === a.x ? b.y : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
+  }
+  return positions.at(-1)!.y;
+}
+
+// Soften the fill's bottom corners along a diagonal: each runs from the curve at the plot's edge
+// down to `fade` pixels inside it along the bottom. The fill stays whole right under the curve and
+// fades only towards the corner. Each vector runs from the corner (fully faded) to that diagonal (clear).
+export function fillCornerFades(positions: { x: number; y: number }[], width: number, height: number, inset: ChartInset, fade: number): { left: FadeVector; right: FadeVector } {
+  const corner = (edge: number, inward: number): FadeVector => {
+    const top = Math.min(curveYAt(positions, edge) ?? height, height);
+    const depth = height - top;
+    // Project the corner onto the line from the curve at the edge (edge, top) to (edge + inward * fade, height).
+    const t = depth * depth / Math.max(fade * fade + depth * depth, 1e-9);
+    return { x1: edge, y1: height, x2: edge + inward * fade * t, y2: top + depth * t };
+  };
+  return { left: corner(inset.left, 1), right: corner(width - inset.right, -1) };
+}
+
+export function chartPositions(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport, inset?: ChartInset) {
   if (points.length < 2) return [];
   const { start, end, bottom, top } = viewport ?? chartViewport(points, scale);
   const span = Math.max(end - start, 1);
   const extent = top - bottom;
+  const left = inset?.left ?? 0;
+  const plotWidth = Math.max(width - left - (inset?.right ?? 0), 1);
   return points.map((point) => {
-    const x = (point.time - start) / span * width;
+    const x = left + (point.time - start) / span * plotWidth;
     const value = scale === 'logarithmic' ? Math.log10(point.price) : point.price;
     const y = height - (value - bottom) / extent * height;
     return { x, y };
@@ -115,8 +154,8 @@ export function compactPositions(positions: { x: number; y: number }[]) {
   return compact;
 }
 
-export function chartPaths(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport) {
-  const positions = chartPositions(points, width, height, scale, viewport);
+export function chartPaths(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport, inset?: ChartInset) {
+  const positions = chartPositions(points, width, height, scale, viewport, inset);
   if (!positions.length) return { line: '', area: '', positions };
   const painted = points.length > width * 2 ? compactPositions(positions) : positions;
   const coords = painted.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`);
