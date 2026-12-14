@@ -1,0 +1,31 @@
+/* The price tracker's loading wave, contained in a chart area rather than the viewport.
+   The parent must be positioned; the wave is decorative, so give the status text to screen readers elsewhere. */
+.panel-loading { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; container-type: size; }
+.panel-loading[hidden] { display: none; }
+.panel-loading-wave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqmax;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(.04);
+  background: radial-gradient(
+    circle closest-side,
+    transparent 30%,
+    color-mix(in srgb, var(--color-accent) 8%, transparent) 48%,
+    color-mix(in srgb, var(--color-accent) 18%, transparent) 62%,
+    color-mix(in srgb, var(--color-accent) 8%, transparent) 74%,
+    transparent 88%
+  );
+  opacity: 0;
+  animation: panel-loading-wave 4.5s linear infinite;
+}
+@keyframes panel-loading-wave {
+  10% { opacity: .65; }
+  80% { opacity: .55; }
+  to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* A still ring stands in for the expanding wave. */
+  .panel-loading-wave { animation: none; transform: translate(-50%, -50%) scale(.12); opacity: .6; }
+}

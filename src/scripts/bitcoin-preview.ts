@@ -1,19 +1,20 @@
 import { DAY_MS, type HistoryPoint } from '../lib/bitcoin-chart';
 import { mergePreviewHistory, previewPaths, type PreviewHistory } from '../lib/bitcoin-preview';
 import { parseCandles } from '../lib/bitcoin-range';
-import { CurrencyRates } from '../lib/bitcoin-currency';
+import { CurrencyRates, type Currency } from '../lib/bitcoin-currency';
 import { readDisplayPreferences, subscribeCurrencyPreference } from '../lib/bitcoin-display-preferences';
 import { PRICE_POLL_MS, subscribeBitcoinPricePoll, type PricePollState } from '../lib/bitcoin-price-poll';
 
 /** Homepage-only polling: no sockets, full CSV download, controls or chart runtime. The price poll is shared with the video card. */
 export function startBitcoinPreview(root: HTMLElement) {
   const locale = root.dataset.locale || 'en';
-  const copy: { price: string; updated: string; unavailable: string } = JSON.parse(root.dataset.copy!);
+  const copy: { price: string; updated: string; unavailable: string; loading: string } = JSON.parse(root.dataset.copy!);
   const packed: number[][][] = JSON.parse(root.dataset.history!);
   let history: PreviewHistory = packed.map(segment => segment.map(([day, price]) => ({ time: day * DAY_MS, price })));
   const price = root.querySelector<HTMLElement>('[data-preview-price]')!;
   const status = root.querySelector<HTMLElement>('[data-preview-status]')!;
   const historyStatus = root.querySelector<HTMLElement>('[data-preview-history-status]')!;
+  const loadingStatus = root.querySelector<HTMLElement>('[data-preview-loading]')!;
   const line = root.querySelector<SVGPathElement>('[data-preview-line]')!;
   const area = root.querySelector<SVGPathElement>('[data-preview-area]')!;
   let currency = readDisplayPreferences().currency;
@@ -31,6 +32,19 @@ export function startBitcoinPreview(root: HTMLElement) {
   let priceState: PricePollState = 'connecting';
   let historyFetchedAt = 0;
   let historyFailed = false;
+  /** Currencies whose exchange-rate requests have finished, either way; US dollars need none. */
+  const settled = new Set<Currency>(['USD']);
+  let hasPrice = true;
+  let hasChart = true;
+
+  /** Until the saved currency's rates arrive, the card shows the loading wave instead of an empty chart and "unavailable". */
+  function paintLoading() {
+    const loading = (!hasPrice || !hasChart) && !settled.has(currency) && navigator.onLine;
+    root.toggleAttribute('data-loading', loading);
+    root.toggleAttribute('data-no-price', !hasPrice);
+    const text = loading ? copy.loading : '';
+    if (loadingStatus.textContent !== text) loadingStatus.textContent = text;
+  }
 
   function paintPrice() {
     if (stopped || suspended || document.hidden) return;
@@ -50,6 +64,8 @@ export function startBitcoinPreview(root: HTMLElement) {
     }
     status.textContent = copy.unavailable;
     status.hidden = value !== undefined && priceState !== 'unavailable' && navigator.onLine;
+    hasPrice = value !== undefined;
+    paintLoading();
   }
 
   function draw() {
@@ -63,11 +79,15 @@ export function startBitcoinPreview(root: HTMLElement) {
     line.setAttribute('d', paths.line);
     area.setAttribute('d', paths.area);
     historyStatus.hidden = !historyFailed && converted.length === history.length && Date.now() - history.at(-1)!.at(-1)!.time < 2 * DAY_MS;
+    hasChart = paths.line !== '';
+    paintLoading();
   }
 
   async function refreshCurrency() {
     if (stopped || suspended || document.hidden || !navigator.onLine || !rates.needsRefresh(currency)) return;
-    await Promise.allSettled([rates.refreshLatest(), rates.refreshHistory(currency, history[0][0].time)]);
+    const target = currency;
+    await Promise.allSettled([rates.refreshLatest(), rates.refreshHistory(target, history[0][0].time)]);
+    settled.add(target);
     paintPrice();
     draw();
   }
@@ -125,7 +145,7 @@ export function startBitcoinPreview(root: HTMLElement) {
     void refreshHistory();
   }
   function visibility() { if (document.hidden) pause(); else resume(); }
-  function offline() { pause(); status.textContent = copy.unavailable; status.hidden = false; }
+  function offline() { pause(); status.textContent = copy.unavailable; status.hidden = false; paintLoading(); }
   function pagehide(event: PageTransitionEvent) { if (event.persisted) { suspended = true; pause(); } else stop(); }
   function pageshow() { suspended = false; resume(); }
   function stop() {

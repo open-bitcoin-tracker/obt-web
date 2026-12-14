@@ -69,8 +69,11 @@ function harness(currency = 'USD', fxFailure = false, online = true) {
     setAttribute(key: string, value: string) { this.attributes.set(key, value); }
   }
   const elements = new Map<string, Element>();
+  const flags = new Set<string>();
   const root = {
-    dataset: { locale: 'en', copy: JSON.stringify({ price: 'Bitcoin price', updated: 'Last updated', unavailable: 'Unavailable' }), history: JSON.stringify([[[19_995, 1], [19_999, 100]]]) },
+    flags,
+    toggleAttribute(name: string, force: boolean) { if (force) flags.add(name); else flags.delete(name); },
+    dataset: { locale: 'en', copy: JSON.stringify({ price: 'Bitcoin price', updated: 'Last updated', unavailable: 'Unavailable', loading: 'Loading rates' }), history: JSON.stringify([[[19_995, 1], [19_999, 100]]]) },
     querySelector(selector: string) { const el = new Element(); elements.set(selector, el); return el; },
   };
   const requests: { url: string; signal: AbortSignal; resolve: (response: unknown) => void }[] = [];
@@ -107,7 +110,7 @@ function harness(currency = 'USD', fxFailure = false, online = true) {
     await setImmediate();
   };
   const visibility = (hidden: boolean) => { document.hidden = hidden; document.dispatchEvent(new Event('visibilitychange')); };
-  return { document, window, navigator, elements, requests, intervals, stop, respond, visibility, now,
+  return { document, window, navigator, elements, requests, intervals, stop, respond, visibility, now, flags,
     currency(code: string, event = 'storage') {
       storage.set('bitcoin-tracker-display', JSON.stringify({ currency: code, chartScale: 'linear' }));
       window.dispatchEvent(Object.assign(new Event(event), { key: 'bitcoin-tracker-display' }));
@@ -188,9 +191,28 @@ test('homepage chart restores global currency and follows cross-tab changes and 
   assert.equal(h.elements.get('[data-preview-price]')!.textContent, '$100,000');
 });
 
+test('homepage shows loading, not unavailable, while the saved currency\'s rates load', async () => {
+  const h = harness('EUR');
+  assert.ok(h.flags.has('data-loading'));
+  assert.ok(h.flags.has('data-no-price'));
+  assert.equal(h.elements.get('[data-preview-loading]')!.textContent, 'Loading rates');
+  await setImmediate();
+  assert.ok(!h.flags.has('data-loading'));
+  assert.equal(h.elements.get('[data-preview-loading]')!.textContent, '');
+  await h.respond(0, { XBTUSD: { c: ['100000'] } });
+  assert.ok(!h.flags.has('data-no-price'));
+  h.stop();
+  const usd = harness();
+  assert.ok(!usd.flags.has('data-loading'));
+  assert.ok(!usd.flags.has('data-no-price'));
+  usd.stop();
+});
+
 test('homepage never displays USD prices or history as a selected currency when FX fails', async () => {
   const h = harness('EUR', true);
   await h.respond(0, { XBTUSD: { c: ['100000'] } });
+  assert.ok(!h.flags.has('data-loading'), 'failed rates end the loading state');
+  assert.ok(h.flags.has('data-no-price'), 'the chart takes the price line');
   assert.equal(h.elements.get('[data-preview-price]')!.textContent, '—');
   assert.equal(h.elements.get('[data-preview-line]')!.attributes.get('d'), '');
   assert.equal(h.elements.get('[data-preview-status]')!.hidden, false);
@@ -204,6 +226,7 @@ test('homepage never displays USD prices or history as a selected currency when 
 test('offline homepage never leaves its bundled USD price under a different global currency', () => {
   const h = harness('EUR', false, false);
   assert.equal(h.requests.length, 0);
+  assert.ok(!h.flags.has('data-loading'), 'offline is unavailable, not loading');
   assert.equal(h.elements.get('[data-preview-price]')!.textContent, '—');
   assert.equal(h.elements.get('[data-preview-line]')!.attributes.get('d'), '');
   h.currency('USD');

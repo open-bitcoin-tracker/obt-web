@@ -11,6 +11,7 @@ import { chartSettings } from '../../i18n/chart-settings';
 import CurrencyPicker from '../ui/CurrencyPicker.astro';
 import CheckIcon from '../ui/CheckIcon.astro';
 import '../../styles/guide-drawer.css';
+import '../../styles/panel-loading.css';
 
 const lang = resolveLang(Astro.currentLocale);
 const t = halving[lang];
@@ -94,6 +95,8 @@ const referencePrice = new Intl.NumberFormat(lang, { style: 'currency', currency
             <line class="cursor-line" data-cursor-line x1="0" x2="0" y1="0" y2={PLOT_SIZE} visibility="hidden" />
           </svg>
           <div class="cycle-ends" data-ends aria-hidden="true" set:html={markup.endLabels} />
+          <!-- Shown while the saved currency's rates load; the status line below names it for screen readers. -->
+          <div class="panel-loading" aria-hidden="true"><span class="panel-loading-wave"></span></div>
           <div class="cursor-dots" data-dots aria-hidden="true"></div>
           <!-- On touch, each cycle's price sits beside its dot and the day tops the cursor line, in place of the readout. -->
           <div class="cursor-chips" data-chips aria-hidden="true" hidden>
@@ -309,6 +312,7 @@ const referencePrice = new Intl.NumberFormat(lang, { style: 'currency', currency
   .halving-status:empty { display: none; }
   /* Until the saved currency's rates arrive, the US dollar drawing stays hidden rather than flashing in the wrong currency. */
   .halving-page[data-converting] :is(.halving-svg [data-lines], .cycle-ends, .y-axis) { visibility: hidden; }
+  .halving-page:not([data-converting]) .panel-loading { display: none; }
 
   @media (max-width: 700px) {
     .halving-page { --halving-gap: .75rem; }
