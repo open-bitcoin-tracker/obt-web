@@ -184,6 +184,7 @@ const href = (path: string) => getRelativeLocaleUrl(lang, path);
   .secondary-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .earth-preview img { position: absolute; inset: 0; object-position: center; }
   .halving-preview-frame { background: var(--card-bg); }
+  :global(html:not(.dark)) .halving-preview-frame { background: #fff; }
   .earth-preview .earth-preview-dark { display: none; }
   :global(html.dark) .earth-preview .earth-preview-light { display: none; }
   :global(html.dark) .earth-preview .earth-preview-dark { display: block; }
