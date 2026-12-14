@@ -27,6 +27,7 @@ function startTracker(root: HTMLElement) {
   const locale = root.dataset.locale || 'en';
   const priceEl = root.querySelector<HTMLElement>('[data-price]')!;
   const priceChangeEl = root.querySelector<HTMLElement>('[data-price-change]')!;
+  const rangeChangeEl = root.querySelector<HTMLElement>('[data-range-change]')!;
   // The price button sizes both the price and the currency code beside it from the character count.
   const priceSizer = root.querySelector<HTMLElement>('[data-price-currency-picker] [data-currency-trigger]') ?? priceEl;
   // Rolling digits draw over the real price text, which stays for layout, screen readers, and the tab title.
@@ -320,6 +321,7 @@ function startTracker(root: HTMLElement) {
       priceEl.removeAttribute('aria-label');
       const formatter = candleWindow(selected) ? dateTime : date;
       priceChangeEl.textContent = `${formatter.format(point.time)}${candleWindow(selected) ? ' UTC' : ''}`;
+      priceChangeEl.dataset.resting = 'false';
       return;
     }
     // Without inspection, the dot rests on the latest point, the one the headline price belongs to.
@@ -342,7 +344,12 @@ function startTracker(root: HTMLElement) {
     if (livePoint && rate) priceEl.removeAttribute('aria-label');
     else priceEl.setAttribute('aria-label', t.unavailable);
     // All starts near zero, so its change would just repeat the current price.
-    priceChangeEl.textContent = selected.unit === 'all' ? '' : formatPriceChange(plottedPoints);
+    const change = selected.unit === 'all' ? '' : formatPriceChange(plottedPoints);
+    // The range's change shows over its pill; under the price it stays only for screen readers,
+    // keeping that line free for the date of an inspected point.
+    priceChangeEl.textContent = change;
+    priceChangeEl.dataset.resting = 'true';
+    if (rangeChangeEl.textContent !== change) rangeChangeEl.textContent = change;
   }
 
   function updatePageTitle(immediate = false) {

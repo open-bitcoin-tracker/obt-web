@@ -445,6 +445,9 @@ test('currency converts live and inspected prices and persists with scale across
   p.select('year');
   await p.ready();
   assert.match(p.root.querySelector('[data-price-change]').textContent, /^\+.*31.*\(\+62%\)/);
+  // The change shows over the range pill; the line under the price keeps it only for screen readers.
+  assert.equal(p.root.querySelector('[data-range-change]').textContent, p.root.querySelector('[data-price-change]').textContent);
+  assert.equal(p.root.querySelector('[data-price-change]').dataset.resting, 'true');
   p.select('all');
   await p.ready();
   const chart = p.root.querySelector('[data-chart]');

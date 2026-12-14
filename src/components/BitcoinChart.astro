@@ -102,7 +102,7 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
   </div>
   <div class="chart-controls" data-chart-controls hidden>
     <div class="range-bar" data-range-bar role="group" aria-label={r.label}>
-      <div class="range-pill" data-range-pill aria-hidden="true" hidden></div>
+      <div class="range-pill" data-range-pill aria-hidden="true" hidden><span class="range-change" data-range-change></span></div>
       {rangeSlots.map(({ unit, initial }) => (
         <div class="range-slot" data-range-slot={unit}>
           <button type="button" class="range-step" data-range-step="1" aria-label={r.increase} tabindex="-1" aria-hidden="true">
@@ -383,6 +383,12 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
   .currency-status { margin-top: .375rem; color: var(--color-ink-muted); font-size: .75rem; }
   .range-pill { position: absolute; left: 0; top: 0; border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-card); pointer-events: none; transition: transform 260ms cubic-bezier(.215, .61, .355, 1), width 260ms cubic-bezier(.215, .61, .355, 1), height 260ms cubic-bezier(.215, .61, .355, 1); }
   .range-pill[hidden] { display: none; }
+  /* The selected range's price change rides above its pill; it hides while the pill moves so it never names the wrong range. */
+  .price-change[data-resting="true"] { color: transparent; user-select: none; -webkit-user-select: none; }
+  .range-change { position: absolute; bottom: calc(100% + .5rem); left: 50%; transform: translateX(-50%); color: var(--color-ink-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; transition: opacity 180ms ease-out; }
+  /* The first slot sits at the bar's edge, so its change starts with the pill rather than spilling past it. */
+  .range-bar:has([data-range-slot="day"][data-selected="true"]) .range-change { left: 0; transform: none; }
+  .range-bar:is([data-dragging="true"], [data-moving="true"]) .range-change { opacity: 0; transition: none; }
   .range-menu { right: auto; width: min(14rem, 100%); max-height: min(60dvh, 32rem); }
   .range-menu .chart-menu-title { position: sticky; z-index: 1; top: -.5rem; margin: -.5rem -.5rem 0; padding: 1rem 1.25rem .5rem; font-size: 1rem; background: var(--menu-dropdown-bg); }
   .range-menu .currency-option { min-height: 44px; padding-block: .5rem; }
