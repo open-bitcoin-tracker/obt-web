@@ -249,6 +249,11 @@ function startTracker(root: HTMLElement) {
 
   // Vertical pixels within which the start counts as level with the high or low.
   const START_LABEL_CLEARANCE = 16;
+  // How far along the curve the start label looks for the side left free.
+  const START_LOOK_AHEAD = 72;
+  // Vertical pixels within which a high or low less than START_LOOK_AHEAD away sideways counts as
+  // next to the start: two prices so close would read as one price shown twice.
+  const START_LABEL_NEARBY = 56;
   const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
   function updateExtremes(knownWidth?: number) {
@@ -267,11 +272,15 @@ function startTracker(root: HTMLElement) {
       }
     }
     // The opening price is labelled on the side the curve leaves free just after it, unless that
-    // would run into a high or low label. When it sits level with the labelled high or low, that
-    // label already reads about the same, so the start keeps only its dot.
+    // would run into a high or low label. When it sits level with, or right next to, the labelled
+    // high or low, that label already reads about the same, so the start keeps only its dot.
     const origin = plottedPositions[0];
-    const nearExtreme = Boolean(extremes && (['high', 'low'] as const).some((kind) =>
-      extremes[kind] !== 0 && Math.abs(plottedPositions[extremes[kind]].y - origin.y) < START_LABEL_CLEARANCE));
+    const nearExtreme = Boolean(extremes && (['high', 'low'] as const).some((kind) => {
+      if (extremes[kind] === 0) return false;
+      const point = plottedPositions[extremes[kind]];
+      const dy = Math.abs(point.y - origin.y);
+      return dy < START_LABEL_CLEARANCE || (dy < START_LABEL_NEARBY && Math.abs(point.x - origin.x) < START_LOOK_AHEAD);
+    }));
     startMark.dataset.covered = String(nearExtreme);
     // The dot always follows the start, even when its label stays hidden.
     if (nearExtreme) {
@@ -279,7 +288,7 @@ function startTracker(root: HTMLElement) {
       return;
     }
     let rise = 0;
-    for (let i = 1; i < plottedPositions.length && plottedPositions[i].x - origin.x <= 72; i++) rise += origin.y - plottedPositions[i].y;
+    for (let i = 1; i < plottedPositions.length && plottedPositions[i].x - origin.x <= START_LOOK_AHEAD; i++) rise += origin.y - plottedPositions[i].y;
     const preferred = extremes?.high === 0 ? 'above' : extremes?.low === 0 ? 'below' : rise > 0 ? 'below' : 'above';
     const text = historicMoney(plottedPoints[0].price);
     placeLabel(startMark, startValue, plottedPositions[0], text, preferred, width);
