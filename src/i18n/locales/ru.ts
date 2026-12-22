@@ -4,7 +4,8 @@ export const ru: Dict = {
   meta: {
     landing: {
       title: 'Open Bitcoin Tracker',
-      description: 'Красивые и полезные биткоин-инструменты, с которыми не соскучишься.',
+      description:
+        'Биткоин-инструменты с открытым кодом: графики цены в реальном времени, циклы халвинга, мировое богатство, видеорежим и Android-приложение OBT Stacks.',
     },
     home: {
       title: 'OBT Stacks для Android',

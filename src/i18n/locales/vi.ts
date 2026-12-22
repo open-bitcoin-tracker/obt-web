@@ -4,7 +4,8 @@ export const vi: Dict = {
   meta: {
     landing: {
       title: 'Open Bitcoin Tracker',
-      description: 'Các công cụ Bitcoin thú vị, hữu ích và đẹp mắt.',
+      description:
+        'Công cụ Bitcoin mã nguồn mở: biểu đồ giá trực tiếp, chu kỳ halving, so sánh tài sản toàn cầu, chế độ video và ứng dụng danh mục OBT Stacks cho Android.',
     },
     home: {
       title: 'OBT Stacks dành cho Android',

@@ -4,7 +4,8 @@ export const it: Dict = {
   meta: {
     landing: {
       title: 'Open Bitcoin Tracker',
-      description: 'Strumenti Bitcoin divertenti, utili e belli.',
+      description:
+        'Strumenti Bitcoin open source: grafici del prezzo live, cicli di halving, ricchezza globale, modalità video e l’app portfolio OBT Stacks per Android.',
     },
     home: {
       title: 'OBT Stacks per Android',

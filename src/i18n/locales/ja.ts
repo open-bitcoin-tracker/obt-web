@@ -4,7 +4,8 @@ export const ja: Dict = {
   meta: {
     landing: {
       title: 'Open Bitcoin Tracker',
-      description: '楽しくて、便利で、美しいビットコインツール。',
+      description:
+        'オープンソースのビットコインツール：リアルタイム価格チャート、半減期サイクル、世界の富との比較、動画モード、Android向けポートフォリオアプリ「OBT Stacks」。',
     },
     home: {
       title: 'Android向けOBT Stacks',

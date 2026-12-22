@@ -12,7 +12,8 @@ export const en = {
   meta: {
     landing: {
       title: 'Open Bitcoin Tracker',
-      description: 'Fun, useful and beautiful bitcoin tools.',
+      description:
+        'Open-source Bitcoin tools: live price charts, halving cycles, global wealth comparisons, video mode, and the OBT Stacks portfolio app for Android.',
     },
     home: {
       title: 'OBT Stacks for Android',
