@@ -7,7 +7,7 @@ export const ru: Dict = {
       description: 'Красивые и полезные биткоин-инструменты, с которыми не соскучишься.',
     },
     home: {
-      title: 'Stack Tracker для Android',
+      title: 'OBT Stacks для Android',
       description:
         'Конфиденциальное приложение для Android с открытым исходным кодом для отслеживания стоимости ваших стеков биткоина. Без аккаунтов, без аналитики, без телеметрии.',
     },
@@ -17,9 +17,9 @@ export const ru: Dict = {
         'Познакомься с бесплатными биткоин-инструментами с открытым кодом и Android-приложением для учёта портфеля Open Bitcoin Tracker. Информация о проекте и источники данных.',
     },
     privacy: {
-      title: 'Политика конфиденциальности — Stack Tracker',
+      title: 'Политика конфиденциальности — OBT Stacks',
       description:
-        'Политика конфиденциальности Stack Tracker — конфиденциального приложения для Android с открытым исходным кодом для отслеживания стоимости ваших стеков биткоина.',
+        'Политика конфиденциальности OBT Stacks — конфиденциального приложения для Android с открытым исходным кодом для отслеживания стоимости ваших стеков биткоина.',
     },
     ogImageAlt: 'Open Bitcoin Tracker — бесплатные биткоин-инструменты с открытым кодом и Android-приложение',
   },
@@ -27,7 +27,7 @@ export const ru: Dict = {
   landing: {
     toolsLabel: 'Открой инструменты',
     openChart: 'Открыть график',
-    appTitle: 'Stack Tracker для Android',
+    appTitle: 'OBT Stacks для Android',
     openApp: 'Подробнее о приложении',
     appDescription: 'Ключи и сид-фразы не нужны. Ты вручную вводишь количество биткоинов. Через приложение нельзя проводить транзакции, зато с ним очень удобно проверять, сколько стоят твои биткоин-накопления.',
     priceTracker: 'Трекер цены',
@@ -61,7 +61,7 @@ export const ru: Dict = {
     downloadApk: 'Скачать APK',
     viewGithub: 'Открыть на GitHub',
     viewZapstore: 'Zapstore',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     highlights: {
       fast: 'Быстрое',
@@ -71,11 +71,11 @@ export const ru: Dict = {
     reasons: [
       {
         title: 'Полная конфиденциальность',
-        body: 'Stack Tracker не нужны ни сид-фразы, ни ключи. Суммы в биткоинах вводятся вручную и никогда не покидают ваш телефон.',
+        body: 'OBT Stacks не нужны ни сид-фразы, ни ключи. Суммы в биткоинах вводятся вручную и никогда не покидают ваш телефон.',
       },
       {
         title: 'Быстро и легко',
-        body: 'Stack Tracker не подключается к ноде: запускается мгновенно и почти не расходует батарею.',
+        body: 'OBT Stacks не подключается к ноде: запускается мгновенно и почти не расходует батарею.',
       },
     ],
   },
@@ -85,7 +85,7 @@ export const ru: Dict = {
     sub: 'Четыре темы, которые автоматически следуют режиму вашей системы.',
     regionAria: 'Темы приложения',
     showAria: 'Показать скриншот «{label}»',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     labels: ['Paper Cream', 'Salmon Press', 'Deepsea Blue', 'OLED Black'],
   },
@@ -145,8 +145,8 @@ export const ru: Dict = {
     websiteIssues: "задачи сайта",
     appIssues: "задачи приложения",
     appAboutLabel: "О приложении для Android",
-    appAboutTitle: "О приложении для Android — Stack Tracker",
-    appAboutDescription: "Приложение Stack Tracker для Android: автор, источники данных и лицензия открытого кода.",
+    appAboutTitle: "О приложении для Android — OBT Stacks",
+    appAboutDescription: "Приложение OBT Stacks для Android: автор, источники данных и лицензия открытого кода.",
   },
 
   about: {
@@ -166,7 +166,7 @@ export const ru: Dict = {
     h1: 'Политика конфиденциальности',
     lastUpdated: 'Последнее обновление: 26 мая 2026 г.',
     intro:
-      'Эта политика описывает, какие данные обрабатывает, хранит и передаёт Android-приложение Stack Tracker («приложение»). Приложение публикуется как программное обеспечение с открытым исходным кодом под лицензией MIT.',
+      'Эта политика описывает, какие данные обрабатывает, хранит и передаёт Android-приложение OBT Stacks («приложение»). Приложение публикуется как программное обеспечение с открытым исходным кодом под лицензией MIT.',
     sections: [
       {
         heading: '1. Краткое изложение',

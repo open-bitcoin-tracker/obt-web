@@ -7,7 +7,7 @@ export const tr: Dict = {
       description: 'Eğlenceli, kullanışlı ve güzel Bitcoin araçları.',
     },
     home: {
-      title: 'Android için Stack Tracker',
+      title: 'Android için OBT Stacks',
       description:
         "Bitcoin stack'lerinizin değerini takip etmek için gizliliğe önem veren, açık kaynaklı bir Android uygulaması. Hesap yok, analiz yok, telemetri yok.",
     },
@@ -17,9 +17,9 @@ export const tr: Dict = {
         'Open Bitcoin Tracker’ın ücretsiz, açık kaynaklı Bitcoin araçlarını ve Android portföy uygulamasını keşfet. Proje bilgileri ve veri kaynakları.',
     },
     privacy: {
-      title: 'Gizlilik Politikası — Stack Tracker',
+      title: 'Gizlilik Politikası — OBT Stacks',
       description:
-        "Stack Tracker için gizlilik politikası: Bitcoin stack'lerinizin değerini takip etmek için gizliliğe önem veren, açık kaynaklı bir Android uygulaması.",
+        "OBT Stacks için gizlilik politikası: Bitcoin stack'lerinizin değerini takip etmek için gizliliğe önem veren, açık kaynaklı bir Android uygulaması.",
     },
     ogImageAlt: 'Open Bitcoin Tracker — ücretsiz, açık kaynaklı Bitcoin araçları ve Android uygulaması',
   },
@@ -27,7 +27,7 @@ export const tr: Dict = {
   landing: {
     toolsLabel: 'Araçları keşfet',
     openChart: 'Grafiği aç',
-    appTitle: 'Android için Stack Tracker',
+    appTitle: 'Android için OBT Stacks',
     openApp: 'Uygulama hakkında daha fazla bilgi',
     appDescription: 'Anahtar veya kurtarma ifadesi gerekmez. Bitcoin miktarlarını elle girersin. Uygulamayla işlem yapamazsın, ama biriktirdiğin bitcoinlerin değerini görmek için çok kullanışlıdır.',
     priceTracker: 'Fiyat takibi',
@@ -61,7 +61,7 @@ export const tr: Dict = {
     downloadApk: 'APK indir',
     viewGithub: "GitHub'da görüntüle",
     viewZapstore: 'Zapstore',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     highlights: {
       fast: 'Hızlı',
@@ -71,11 +71,11 @@ export const tr: Dict = {
     reasons: [
       {
         title: 'Tam gizlilik',
-        body: "Stack Tracker'ın ne seed'e ne de key'lere ihtiyacı var. Bitcoin miktarlarını elle girersin ve bu bilgiler asla telefonundan çıkmaz.",
+        body: "OBT Stacks'in ne seed'e ne de key'lere ihtiyacı var. Bitcoin miktarlarını elle girersin ve bu bilgiler asla telefonundan çıkmaz.",
       },
       {
         title: 'Hızlı ve hafif',
-        body: "Stack Tracker hiçbir node'a bağlanmaz: anında açılır ve pili neredeyse hiç yormaz.",
+        body: "OBT Stacks hiçbir node'a bağlanmaz: anında açılır ve pili neredeyse hiç yormaz.",
       },
     ],
   },
@@ -85,7 +85,7 @@ export const tr: Dict = {
     sub: 'Sisteminin moduna otomatik uyan dört tema.',
     regionAria: 'Uygulama temaları',
     showAria: '{label} ekran görüntüsünü göster',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     labels: ['Paper Cream', 'Salmon Press', 'Deepsea Blue', 'OLED Black'],
   },
@@ -145,8 +145,8 @@ export const tr: Dict = {
     websiteIssues: "web sitesi sorunları",
     appIssues: "uygulama sorunları",
     appAboutLabel: "Android uygulaması hakkında",
-    appAboutTitle: "Android uygulaması hakkında — Stack Tracker",
-    appAboutDescription: "Stack Tracker Android uygulaması: geliştirici, veri kaynakları ve açık kaynak lisansı.",
+    appAboutTitle: "Android uygulaması hakkında — OBT Stacks",
+    appAboutDescription: "OBT Stacks Android uygulaması: geliştirici, veri kaynakları ve açık kaynak lisansı.",
   },
 
   about: {
@@ -166,7 +166,7 @@ export const tr: Dict = {
     h1: 'Gizlilik Politikası',
     lastUpdated: 'Son güncelleme: 26 Mayıs 2026',
     intro:
-      'Bu politika, Stack Tracker Android uygulamasının («uygulama») hangi verileri işlediğini, sakladığını ve ilettiğini açıklar. Uygulama, MIT Lisansı altında açık kaynaklı yazılım olarak yayımlanmaktadır.',
+      'Bu politika, OBT Stacks Android uygulamasının («uygulama») hangi verileri işlediğini, sakladığını ve ilettiğini açıklar. Uygulama, MIT Lisansı altında açık kaynaklı yazılım olarak yayımlanmaktadır.',
     sections: [
       {
         heading: '1. Özet',

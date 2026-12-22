@@ -6,8 +6,8 @@
 // What is intentionally NOT in here (stays literal in the markup): icon names,
 // every external URL (repo / releases / issues / LICENSE / data-source links),
 // and brand/product names (Kraken, Coin Metrics, mempool.space, the site name
-// "Open Bitcoin Tracker", "OBT", "Max Hodler"). The Android app's name, "Stack
-// Tracker", appears inside some strings but always stays untranslated.
+// "Open Bitcoin Tracker", "OBT", "Max Hodler"). The Android app's name, "OBT
+// Stacks", appears inside some strings but always stays untranslated.
 export const en = {
   meta: {
     landing: {
@@ -15,7 +15,7 @@ export const en = {
       description: 'Fun, useful and beautiful bitcoin tools.',
     },
     home: {
-      title: 'Stack Tracker for Android',
+      title: 'OBT Stacks for Android',
       description:
         'A privacy-focused, open-source Android app to track the value of your Bitcoin stacks. No accounts, no analytics, no telemetry.',
     },
@@ -25,9 +25,9 @@ export const en = {
         'Discover Open Bitcoin Tracker’s free, open-source Bitcoin tools and Android portfolio app, with project information and data sources.',
     },
     privacy: {
-      title: 'Privacy Policy — Stack Tracker',
+      title: 'Privacy Policy — OBT Stacks',
       description:
-        'Privacy policy for Stack Tracker — a privacy-focused, open-source Android app to track the value of your Bitcoin stacks.',
+        'Privacy policy for OBT Stacks — a privacy-focused, open-source Android app to track the value of your Bitcoin stacks.',
     },
     ogImageAlt: 'Open Bitcoin Tracker — free, open-source Bitcoin tools and Android app',
   },
@@ -35,7 +35,7 @@ export const en = {
   landing: {
     toolsLabel: 'Explore the tools',
     openChart: 'Open the chart',
-    appTitle: 'Stack Tracker for Android',
+    appTitle: 'OBT Stacks for Android',
     openApp: 'More about the app',
     appDescription: "No keys or seeds needed. Bitcoin amounts are entered by hand. You can't transact, but it’s great to check what your bitcoin stacks are worth.",
     priceTracker: 'Price Tracker',
@@ -71,9 +71,9 @@ export const en = {
     viewGithub: 'View on GitHub',
     viewZapstore: 'Zapstore',
     // Screenshot alt text is built as `${altPrefix}${label}${altSuffix}`,
-    // e.g. "Stack Tracker — Home screen". The product name stays in the
+    // e.g. "OBT Stacks — Home screen". The product name stays in the
     // prefix verbatim; only the surrounding words translate.
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: ' screen',
     highlights: {
       fast: 'Fast',
@@ -83,11 +83,11 @@ export const en = {
     reasons: [
       {
         title: 'Total Privacy',
-        body: "Stack Tracker doesn't need seeds or keys. Bitcoin amounts are entered by hand and never leave your phone.",
+        body: "OBT Stacks doesn't need seeds or keys. Bitcoin amounts are entered by hand and never leave your phone.",
       },
       {
         title: 'Fast and lightweight',
-        body: "Stack Tracker doesn't connect to a node so it loads fast and has minimal battery impact.",
+        body: "OBT Stacks doesn't connect to a node so it loads fast and has minimal battery impact.",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const en = {
     regionAria: 'App themes',
     // {label} is replaced with the theme name, e.g. "Show Home screenshot".
     showAria: 'Show {label} screenshot',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: ' screen',
     // The four theme names, shared between this section's markup and the hero's
     // client-side theme-cycling script. Order matches the screenshot order.
@@ -160,8 +160,8 @@ export const en = {
     websiteIssues: "website issues",
     appIssues: "app issues",
     appAboutLabel: "About the Android app",
-    appAboutTitle: "About the Android app — Stack Tracker",
-    appAboutDescription: "The Stack Tracker Android app: creator, data sources, and open-source license.",
+    appAboutTitle: "About the Android app — OBT Stacks",
+    appAboutDescription: "The OBT Stacks Android app: creator, data sources, and open-source license.",
   },
 
   about: {
@@ -189,7 +189,7 @@ export const en = {
     h1: 'Privacy Policy',
     lastUpdated: 'Last updated: 26 May 2026',
     intro:
-      'This policy describes what data the Stack Tracker Android application ("the app") processes, stores, and transmits. The app is published as open-source software under the MIT License.',
+      'This policy describes what data the OBT Stacks Android application ("the app") processes, stores, and transmits. The app is published as open-source software under the MIT License.',
     // Nine sections rendered as <h2> + paragraphs and/or a bullet list. The
     // repository links in sections 6 and 9 are added by the page after the
     // section text, so URLs never live in translation strings.

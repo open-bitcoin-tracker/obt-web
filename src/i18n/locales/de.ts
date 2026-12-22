@@ -7,7 +7,7 @@ export const de: Dict = {
       description: 'Bitcoin-Tools, die Spaß machen, nützlich sind und gut aussehen.',
     },
     home: {
-      title: 'Stack Tracker für Android',
+      title: 'OBT Stacks für Android',
       description:
         'Eine datenschutzfreundliche, quelloffene Android-App, um den Wert deiner Bitcoin-Stacks zu tracken. Keine Konten, keine Analytik, keine Telemetrie.',
     },
@@ -17,9 +17,9 @@ export const de: Dict = {
         'Entdecke die kostenlosen Open-Source-Bitcoin-Tools und die Android-Portfolio-App von Open Bitcoin Tracker, mit Projektinformationen und Datenquellen.',
     },
     privacy: {
-      title: 'Datenschutzerklärung — Stack Tracker',
+      title: 'Datenschutzerklärung — OBT Stacks',
       description:
-        'Datenschutzerklärung für Stack Tracker – eine datenschutzfreundliche, quelloffene Android-App, um den Wert deiner Bitcoin-Stacks zu tracken.',
+        'Datenschutzerklärung für OBT Stacks – eine datenschutzfreundliche, quelloffene Android-App, um den Wert deiner Bitcoin-Stacks zu tracken.',
     },
     ogImageAlt: 'Open Bitcoin Tracker — kostenlose Open-Source-Bitcoin-Tools und Android-App',
   },
@@ -27,7 +27,7 @@ export const de: Dict = {
   landing: {
     toolsLabel: 'Tools entdecken',
     openChart: 'Chart öffnen',
-    appTitle: 'Stack Tracker für Android',
+    appTitle: 'OBT Stacks für Android',
     openApp: 'Mehr über die App',
     appDescription: 'Du brauchst weder Keys noch einen Seed. Deine Bitcoin-Beträge gibst du von Hand ein. Mit der App kannst du keine Transaktionen ausführen, aber sie ist sehr praktisch, um zu sehen, wie viel deine Bitcoin-Stacks wert sind.',
     priceTracker: 'Preis-Tracker',
@@ -61,7 +61,7 @@ export const de: Dict = {
     downloadApk: 'APK herunterladen',
     viewGithub: 'Auf GitHub ansehen',
     viewZapstore: 'Zapstore',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     highlights: {
       fast: 'Schnell',
@@ -71,11 +71,11 @@ export const de: Dict = {
     reasons: [
       {
         title: 'Volle Privatsphäre',
-        body: 'Stack Tracker braucht weder Seed noch Keys. Bitcoin-Beträge trägst du von Hand ein, und sie verlassen nie dein Handy.',
+        body: 'OBT Stacks braucht weder Seed noch Keys. Bitcoin-Beträge trägst du von Hand ein, und sie verlassen nie dein Handy.',
       },
       {
         title: 'Schnell und schlank',
-        body: 'Stack Tracker verbindet sich mit keiner Node – startet sofort und schont den Akku.',
+        body: 'OBT Stacks verbindet sich mit keiner Node – startet sofort und schont den Akku.',
       },
     ],
   },
@@ -85,7 +85,7 @@ export const de: Dict = {
     sub: 'Vier Themes, die automatisch dem Modus deines Systems folgen.',
     regionAria: 'App-Themes',
     showAria: 'Screenshot von {label} anzeigen',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     labels: ['Paper Cream', 'Salmon Press', 'Deepsea Blue', 'OLED Black'],
   },
@@ -145,8 +145,8 @@ export const de: Dict = {
     websiteIssues: "Website-Issues",
     appIssues: "App-Issues",
     appAboutLabel: "Über die Android-App",
-    appAboutTitle: "Über die Android-App — Stack Tracker",
-    appAboutDescription: "Die Android-App Stack Tracker: Entwickler, Datenquellen und Open-Source-Lizenz.",
+    appAboutTitle: "Über die Android-App — OBT Stacks",
+    appAboutDescription: "Die Android-App OBT Stacks: Entwickler, Datenquellen und Open-Source-Lizenz.",
   },
 
   about: {
@@ -166,7 +166,7 @@ export const de: Dict = {
     h1: 'Datenschutzerklärung',
     lastUpdated: 'Zuletzt aktualisiert: 26. Mai 2026',
     intro:
-      'Diese Erklärung beschreibt, welche Daten die Android-Anwendung Stack Tracker („die App“) verarbeitet, speichert und übermittelt. Die App wird als quelloffene Software unter der MIT-Lizenz veröffentlicht.',
+      'Diese Erklärung beschreibt, welche Daten die Android-Anwendung OBT Stacks („die App“) verarbeitet, speichert und übermittelt. Die App wird als quelloffene Software unter der MIT-Lizenz veröffentlicht.',
     sections: [
       {
         heading: '1. Zusammenfassung',

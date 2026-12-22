@@ -7,7 +7,7 @@ export const es: Dict = {
       description: 'Herramientas de bitcoin divertidas, útiles y bonitas.',
     },
     home: {
-      title: 'Stack Tracker para Android',
+      title: 'OBT Stacks para Android',
       description:
         'Una app de Android de código abierto y centrada en la privacidad para trackear el valor de tus stacks de Bitcoin. Sin cuentas, sin analíticas, sin telemetría.',
     },
@@ -17,9 +17,9 @@ export const es: Dict = {
         'Descubre las herramientas Bitcoin gratuitas y de código abierto de Open Bitcoin Tracker y su app de portfolio para Android, con información del proyecto y fuentes de datos.',
     },
     privacy: {
-      title: 'Política de privacidad — Stack Tracker',
+      title: 'Política de privacidad — OBT Stacks',
       description:
-        'Política de privacidad de Stack Tracker: una app de Android de código abierto y centrada en la privacidad para trackear el valor de tus stacks de Bitcoin.',
+        'Política de privacidad de OBT Stacks: una app de Android de código abierto y centrada en la privacidad para trackear el valor de tus stacks de Bitcoin.',
     },
     ogImageAlt: 'Open Bitcoin Tracker — herramientas Bitcoin gratuitas y de código abierto y app Android',
   },
@@ -27,7 +27,7 @@ export const es: Dict = {
   landing: {
     toolsLabel: 'Explora las herramientas',
     openChart: 'Abrir el gráfico',
-    appTitle: 'STACK TRACKER PARA ANDROID',
+    appTitle: 'OBT Stacks para Android',
     openApp: 'Mas info sobre la app',
     appDescription: 'No le hacen falta llaves ni semillas, las cantidades se meten a mano. No puedes hacer transacciones, pero es muy conveniente para ver lo que valen tus stacks de bitcoin.',
     priceTracker: 'Trackeador de precio',
@@ -61,7 +61,7 @@ export const es: Dict = {
     downloadApk: 'Descargar APK',
     viewGithub: 'Ver en GitHub',
     viewZapstore: 'Zapstore',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     highlights: {
       fast: 'Rápida',
@@ -71,11 +71,11 @@ export const es: Dict = {
     reasons: [
       {
         title: 'Privacidad total',
-        body: 'Stack Tracker no necesita semillas ni llaves. Las cantidades de bitcoin se introducen a mano y nunca salen de tu teléfono.',
+        body: 'OBT Stacks no necesita semillas ni llaves. Las cantidades de bitcoin se introducen a mano y nunca salen de tu teléfono.',
       },
       {
         title: 'Rápido y ligero',
-        body: 'Stack Tracker no se conecta a ningún nodo: arranca al instante y casi no gasta batería.',
+        body: 'OBT Stacks no se conecta a ningún nodo: arranca al instante y casi no gasta batería.',
       },
     ],
   },
@@ -85,7 +85,7 @@ export const es: Dict = {
     sub: 'Cuatro temas que se adaptan solos al modo de tu sistema.',
     regionAria: 'Temas de la app',
     showAria: 'Mostrar la captura de {label}',
-    altPrefix: 'Stack Tracker — ',
+    altPrefix: 'OBT Stacks — ',
     altSuffix: '',
     labels: ['Paper Cream', 'Salmon Press', 'Deepsea Blue', 'OLED Black'],
   },
@@ -145,8 +145,8 @@ export const es: Dict = {
     websiteIssues: "incidencias del sitio web",
     appIssues: "incidencias de la app",
     appAboutLabel: "Acerca de la app de Android",
-    appAboutTitle: "Acerca de la app de Android — Stack Tracker",
-    appAboutDescription: "La app Stack Tracker para Android: creador, fuentes de datos y licencia de código abierto.",
+    appAboutTitle: "Acerca de la app de Android — OBT Stacks",
+    appAboutDescription: "La app OBT Stacks para Android: creador, fuentes de datos y licencia de código abierto.",
   },
 
   about: {
@@ -166,7 +166,7 @@ export const es: Dict = {
     h1: 'Política de privacidad',
     lastUpdated: 'Última actualización: 26 de mayo de 2026',
     intro:
-      'Esta política describe qué datos procesa, almacena y transmite la aplicación de Android Stack Tracker («la app»). La app se publica como software de código abierto bajo la Licencia MIT.',
+      'Esta política describe qué datos procesa, almacena y transmite la aplicación de Android OBT Stacks («la app»). La app se publica como software de código abierto bajo la Licencia MIT.',
     sections: [
       {
         heading: '1. Resumen',
