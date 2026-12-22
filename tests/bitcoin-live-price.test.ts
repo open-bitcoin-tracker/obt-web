@@ -4,6 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { browserModule } from './support/browser-module.ts';
 import type { PriceFeedState } from '../src/lib/bitcoin-live-price.ts';
 import type { HistoryPoint } from '../src/lib/bitcoin-chart.ts';
 
@@ -33,10 +34,13 @@ function harness(hidden = false, online = true, keepAliveWhenHidden: boolean | (
     message(body: unknown) { this.dispatchEvent(Object.assign(new Event('message'), { data: JSON.stringify(body) })); }
     tick(price: number) { this.message({ channel: 'ticker', type: 'update', data: [{ symbol: 'BTC/USD', last: price }] }); }
   }
+  const fetch = (_url: string, options: { signal: AbortSignal }) => new Promise(resolve => requests.push({ signal: options.signal, resolve }));
+  const kraken = browserModule('lib/kraken', { fetch, AbortSignal });
   const module: { subscribeBitcoinPrice?: (callbacks: { onPrice: (point: HistoryPoint) => void; onState: (state: PriceFeedState) => void; keepAliveWhenHidden?: boolean | (() => boolean) }) => () => void } = {};
   runInNewContext(script, {
     exports: module, document, window, navigator, Date: { now: () => now }, WebSocket: Socket, AbortController, AbortSignal,
-    fetch: (_url: string, options: { signal: AbortSignal }) => new Promise(resolve => requests.push({ signal: options.signal, resolve })),
+    require: () => kraken,
+    fetch,
     setTimeout: (run: () => void, delay: number) => { const id = nextId++; timeouts.set(id, { run, delay }); return id; },
     clearTimeout: (id: number) => timeouts.delete(id),
     setInterval: (run: () => void, delay: number) => { const id = nextId++; intervals.set(id, { run, delay }); return id; },

@@ -1,9 +1,10 @@
 import { DAY_MS, type HistoryPoint } from '../lib/bitcoin-chart';
 import { mergePreviewHistory, previewPaths, type PreviewHistory } from '../lib/bitcoin-preview';
 import { parseCandles } from '../lib/bitcoin-range';
-import { CurrencyRates, type Currency } from '../lib/bitcoin-currency';
+import { sharedCurrencyRates, type Currency } from '../lib/bitcoin-currency';
 import { readDisplayPreferences, subscribeCurrencyPreference } from '../lib/bitcoin-display-preferences';
 import { PRICE_POLL_MS, subscribeBitcoinPricePoll, type PricePollState } from '../lib/bitcoin-price-poll';
+import { fetchKrakenOhlc } from '../lib/kraken';
 
 /** Homepage-only polling: no sockets, full CSV download, controls or chart runtime. The price poll is shared with the video card. */
 export function startBitcoinPreview(root: HTMLElement) {
@@ -18,7 +19,7 @@ export function startBitcoinPreview(root: HTMLElement) {
   const line = root.querySelector<SVGPathElement>('[data-preview-line]')!;
   const area = root.querySelector<SVGPathElement>('[data-preview-area]')!;
   let currency = readDisplayPreferences().currency;
-  const rates = new CurrencyRates();
+  const rates = sharedCurrencyRates;
   const formatMoney = () => new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
   let money = formatMoney();
   const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -92,14 +93,6 @@ export function startBitcoinPreview(root: HTMLElement) {
     draw();
   }
 
-  async function getJson(url: string, signal: AbortSignal) {
-    const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]), cache: 'no-store' });
-    if (!response.ok) throw new Error('Price request failed');
-    const body = await response.json();
-    if (!Array.isArray(body.error) || body.error.length || !body.result) throw new Error('Invalid price response');
-    return body.result as Record<string, unknown>;
-  }
-
   function startPrice() {
     if (stopPrice) return;
     stopPrice = subscribeBitcoinPricePoll({
@@ -116,7 +109,7 @@ export function startBitcoinPreview(root: HTMLElement) {
     const active = () => !stopped && !request.signal.aborted && !document.hidden && navigator.onLine;
     try {
       const since = Math.floor(history.at(-1)!.at(-1)!.time / 1000) - 86_400;
-      const result = await getJson(`https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440&since=${since}`, request.signal);
+      const result = await fetchKrakenOhlc('XBTUSD', 1440, since, { signal: request.signal, timeoutMs: 10_000 });
       const points = parseCandles(result);
       if (!active()) return;
       history = mergePreviewHistory(history, points);

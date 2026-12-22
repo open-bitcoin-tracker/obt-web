@@ -1,16 +1,13 @@
 ---
-import { useTranslations, kaoLang } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 
 const t = useTranslations(Astro.currentLocale);
-const bannerLang = kaoLang(Astro.currentLocale);
-const bannerSrc = `https://keepandroidopen.org/banner.js?lang=${bannerLang}&size=mini&hidebutton=off&id=kao-banner`;
 ---
 
 <section class="kao-section">
   <div class="site-container py-12 md:py-14">
     <div class="flex justify-center" data-reveal>
-      <div id="kao-banner"></div>
-      <script is:inline src={bannerSrc} defer></script>
+      <p class="kao-badge" lang="en">Keep Android Open</p>
     </div>
 
     <div class="mt-8 text-center" data-reveal>
@@ -46,6 +43,21 @@ const bannerSrc = `https://keepandroidopen.org/banner.js?lang=${bannerLang}&size
 <style>
   .kao-section {
     background: rgb(215 38 56 / 0.06);
+  }
+  .kao-badge {
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(215 38 56 / 0.35);
+    color: rgb(215 38 56);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  :global(html.dark) .kao-badge {
+    border-color: rgb(255 122 112 / 0.4);
+    color: rgb(255 122 112);
   }
   /* In dark mode the 6%-alpha red all but disappears on the navy, reading as
      near-white. Use a stronger red-tinted panel so it still clearly signals a

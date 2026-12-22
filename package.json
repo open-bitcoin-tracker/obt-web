@@ -18,6 +18,7 @@
     "test:earth": "vitest run src/features/earth",
     "check:earth": "tsc --project tsconfig.earth.json",
     "check:supply": "tsc --project tsconfig.supply.json",
+    "verify": "npm run check && npm run check:earth && npm run check:supply && npm test && npm run test:earth && npm run build",
     "refresh:supply": "node --experimental-strip-types scripts/refresh-supply.ts",
     "refresh:prices": "node --experimental-strip-types scripts/refresh-price-history.ts"
   },

@@ -1,3 +1,4 @@
+import { fetchKrakenTickerPrice } from '../lib/kraken';
 import { createGuideDrawer } from '../lib/guide-drawer';
 import { subscribeBitcoinPricePoll } from '../lib/bitcoin-price-poll';
 import { formatDate, interpolate } from '../features/supply/model';
@@ -14,13 +15,7 @@ const json = document.getElementById('wealth-data');
 
 async function fetchGoldPrice(): Promise<number | undefined> {
   try {
-    const response = await fetch('https://api.kraken.com/0/public/Ticker?pair=PAXGUSD', { signal: AbortSignal.timeout(10_000), cache: 'no-store' });
-    if (!response.ok) return undefined;
-    const body = await response.json();
-    if (!Array.isArray(body.error) || body.error.length || !body.result) return undefined;
-    const ticker = Object.values(body.result)[0] as { c?: string[] } | undefined;
-    const price = Number(ticker?.c?.[0]);
-    return Number.isFinite(price) && price > 0 ? price : undefined;
+    return await fetchKrakenTickerPrice('PAXGUSD', { timeoutMs: 10_000 });
   } catch {
     return undefined;
   }
@@ -346,55 +341,99 @@ if (root && json) {
   const methodContent = root.querySelector<HTMLElement>('[data-method-content]');
   const methodFallback = root.querySelector<HTMLDetailsElement>('[data-method-fallback]');
   const methodOverview = root.querySelector<HTMLElement>('[data-method-overview]');
+  let methodDrawer: ReturnType<typeof createGuideDrawer> | undefined;
   if (methodTrigger && methodDialog && methodBody && methodContent && methodFallback && methodOverview && typeof methodDialog.showModal === 'function') {
     methodBody.append(methodContent);
     methodFallback.hidden = true;
     methodTrigger.hidden = false;
-    const drawer = createGuideDrawer({
+    methodDrawer = createGuideDrawer({
       dialog: methodDialog,
       overview: methodOverview,
       heading: root.querySelector<HTMLElement>('[data-method-title]'),
       overviewBody: methodBody,
       closeButtons: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-method-close]')),
       trigger: methodTrigger,
-      onClose: () => document.documentElement.classList.remove('wealth-sources-open'),
+      rootClass: 'wealth-sources-open',
+      dismissTooltip: true,
     });
-    // Like A Bit of Earth's help button, the tooltip stays hidden after a click until the pointer or focus leaves.
-    methodTrigger.addEventListener('click', () => {
-      methodTrigger.toggleAttribute('data-tooltip-dismissed', true);
-      // A class, like the site menu's, locks the page more cheaply than an html:has() rule while the drawer slides in.
-      document.documentElement.classList.add('wealth-sources-open');
-      drawer.open();
-    });
-    for (const type of ['mouseleave', 'blur']) methodTrigger.addEventListener(type, () => {
-      if (!methodDialog.open) methodTrigger.removeAttribute('data-tooltip-dismissed');
-    });
+    methodTrigger.addEventListener('click', () => methodDrawer!.open());
   }
   // The price opens the shared currency menu; a choice here also applies on the price page, and back.
   const currencySelect = root.querySelector<HTMLSelectElement>('[data-currency]')!;
   const currencyPicker = root.querySelector<HTMLElement>('[data-currency-picker]')!;
-  bindCurrencySelect(currencySelect, (next) => {
+  const stopCurrency = bindCurrencySelect(currencySelect, (next) => {
     currency = next;
     render();
     void refreshRates();
   }, currency);
-  createCurrencyPicker(currencyPicker, currencySelect, { wrapper: currencyPicker });
+  const picker = createCurrencyPicker(currencyPicker, currencySelect, { wrapper: currencyPicker });
   void refreshRates();
 
-  new ResizeObserver(() => render()).observe(treemap);
+  const resizeObserver = new ResizeObserver(() => render());
+  resizeObserver.observe(treemap);
   slider.disabled = false;
 
-  subscribeBitcoinPricePoll({
-    onPrice: (point) => { bitcoinPrice = point.price; },
-    onState: (state) => {
-      bitcoinState = state === 'updated' ? 'live' : state === 'connecting' ? 'connecting' : 'unavailable';
+  let stopped = false;
+  let stopPrice: (() => void) | undefined;
+  let goldRequest: Promise<void> | undefined;
+  function refreshGold() {
+    if (stopped || goldLive || goldRequest || document.hidden || !navigator.onLine) return;
+    goldRequest = fetchGoldPrice().then((price) => {
+      if (stopped) return;
+      goldLive = price !== undefined;
+      if (price) goldPrice = price;
       render();
-    },
-  });
-  void fetchGoldPrice().then((price) => {
-    goldLive = price !== undefined;
-    if (price) goldPrice = price;
-    render();
-  });
+    }).finally(() => { goldRequest = undefined; });
+  }
+  function pausePrice() {
+    stopPrice?.();
+    stopPrice = undefined;
+  }
+  function syncPrice() {
+    if (stopped || document.hidden || !navigator.onLine) {
+      pausePrice();
+      return;
+    }
+    if (!stopPrice) {
+      stopPrice = subscribeBitcoinPricePoll({
+        onPrice: (point) => { bitcoinPrice = point.price; },
+        onState: (state) => {
+          bitcoinState = state === 'updated' ? 'live' : state === 'connecting' ? 'connecting' : 'unavailable';
+          render();
+        },
+      });
+    }
+    refreshGold();
+    void refreshRates();
+  }
+  function onVisibility() { syncPrice(); }
+  function onOnline() { syncPrice(); }
+  function onOffline() { pausePrice(); }
+  function onPageHide(event: PageTransitionEvent) {
+    if (event.persisted) {
+      pausePrice();
+      cancelAnimationFrame(frame);
+      return;
+    }
+    stopped = true;
+    cancelAnimationFrame(frame);
+    pausePrice();
+    stopCurrency();
+    picker.destroy();
+    methodDrawer?.destroy();
+    resizeObserver.disconnect();
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('online', onOnline);
+    window.removeEventListener('offline', onOffline);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
+  }
+  function onPageShow() { syncPrice(); }
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('online', onOnline);
+  window.addEventListener('offline', onOffline);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
+  syncPrice();
   render();
 }

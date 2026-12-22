@@ -1,4 +1,5 @@
 import type { HistoryPoint } from './bitcoin-chart';
+import { fetchKrakenTickerPrice } from './kraken';
 
 export const PRICE_POLL_MS = 60_000;
 
@@ -22,15 +23,7 @@ async function poll() {
   controller = request;
   let point: HistoryPoint | undefined;
   try {
-    const response = await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD', {
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]), cache: 'no-store',
-    });
-    if (!response.ok) throw new Error('Price request failed');
-    const body = await response.json();
-    if (!Array.isArray(body.error) || body.error.length || !body.result) throw new Error('Invalid price response');
-    const entry = Object.values(body.result)[0] as { c?: string[] } | undefined;
-    const price = Number(entry?.c?.[0]);
-    if (!Number.isFinite(price) || price <= 0) throw new Error('Missing price');
+    const price = await fetchKrakenTickerPrice('XBTUSD', { signal: request.signal, timeoutMs: 10_000 });
     point = { time: Date.now(), price };
   } catch {
     // The last real quote stays visible; no price is invented for the gap.

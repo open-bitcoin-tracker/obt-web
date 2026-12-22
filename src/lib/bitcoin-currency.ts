@@ -125,3 +125,6 @@ export class CurrencyRates {
     });
   }
 }
+
+/** Shared per-page exchange-rate cache so multiple cards on one page reuse the same FX requests. */
+export const sharedCurrencyRates = new CurrencyRates();

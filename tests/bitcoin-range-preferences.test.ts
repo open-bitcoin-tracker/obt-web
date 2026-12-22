@@ -5,7 +5,7 @@ import { createContext, runInContext } from 'node:vm';
 import ts from 'typescript';
 import { tracker } from '../src/i18n/tracker.ts';
 
-const names = ['bitcoin-price', 'bitcoin-live-price', 'bitcoin-chart', 'bitcoin-chart-motion', 'bitcoin-price-change', 'bitcoin-range', 'bitcoin-range-preferences', 'bitcoin-range-pill', 'bitcoin-range-menu', 'bitcoin-currency', 'bitcoin-display-preferences', 'currency-picker', 'price-tab-title', 'chart-fullscreen-controls', 'rolling-number', 'price-currency-menu'];
+const names = ['bitcoin-price', 'bitcoin-live-price', 'bitcoin-chart', 'bitcoin-chart-motion', 'bitcoin-price-change', 'bitcoin-range', 'bitcoin-range-preferences', 'bitcoin-range-pill', 'bitcoin-range-menu', 'bitcoin-currency', 'bitcoin-display-preferences', 'currency-picker', 'price-tab-title', 'chart-fullscreen-controls', 'rolling-number', 'price-currency-menu', 'kraken'];
 const scripts = Object.fromEntries(names.map(name => [name, ts.transpileModule(
   readFileSync(new URL(`../src/${['bitcoin-price', 'bitcoin-range-pill', 'bitcoin-range-menu'].includes(name) ? 'scripts' : 'lib'}/${name}.ts`, import.meta.url), 'utf8'),
   { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },

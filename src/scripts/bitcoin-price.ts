@@ -16,6 +16,7 @@ import { placePriceCurrencyMenu } from '../lib/price-currency-menu';
 import { createPriceTabTitle } from '../lib/price-tab-title';
 import { createChartFullscreenControls } from '../lib/chart-fullscreen-controls';
 import { createRollingNumber, type RollingNumber } from '../lib/rolling-number';
+import { fetchKrakenOhlc } from '../lib/kraken';
 
 const root = document.querySelector<HTMLElement>('[data-bitcoin-tracker]');
 if (root) startTracker(root);
@@ -717,14 +718,6 @@ function startTracker(root: HTMLElement) {
   }
   reduceMotion.addEventListener('change', onMotionPreferenceChange);
 
-  async function getJson(url: string) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(12_000), cache: 'no-store' });
-    if (!response.ok) throw new Error(`Price API: ${response.status}`);
-    const body = await response.json();
-    if (!Array.isArray(body.error) || body.error.length || !body.result) throw new Error('Invalid price response');
-    return body.result;
-  }
-
   async function refreshCandles(force = false) {
     const window = candleWindow(selected);
     if (!window || stopped || document.hidden) return;
@@ -734,7 +727,7 @@ function startTracker(root: HTMLElement) {
     if (candleRequests.has(interval)) return candleRequests.get(interval);
     const request = (async () => {
       try {
-        const result = await getJson(`https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=${interval}`);
+        const result = await fetchKrakenOhlc('XBTUSD', interval);
         candles.set(interval, { points: parseCandles(result), updated: Date.now() });
         candleErrors.delete(interval);
       } catch {
@@ -753,7 +746,7 @@ function startTracker(root: HTMLElement) {
     if (historyLoading || stopped || document.hidden) return;
     historyLoading = true;
     try {
-      const result = await getJson('https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440');
+      const result = await fetchKrakenOhlc('XBTUSD', 1440);
       const recent = parseCandles(result);
       // Never draw an invented straight connector if the bundled CSV is too old.
       const hasGap = recent[0].time > history.at(-1)!.time + DAY_MS;

@@ -18,6 +18,7 @@ npm run dev
 | `npm test` | Unit tests in `tests/` |
 | `npm run test:earth` / `npm run check:earth` | Earth tests / types |
 | `npm run check:supply` | Supply and refresh types |
+| `npm run verify` | All typechecks, tests, and production build |
 
 Builds do not perform a full TypeScript check. After UI changes, rebuild; after logic changes, run the relevant checks above. Preserve keyboard controls, reduced motion, localized routes, and unavailable-data gaps.
 

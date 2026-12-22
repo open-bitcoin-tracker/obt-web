@@ -134,11 +134,12 @@ function harness(hidden = false, fullscreenEnabled = false, options: { locale?: 
     requestAnimationFrame: (fn: () => void) => { const id = nextId++; frames.set(id, fn); return id; },
     cancelAnimationFrame: (id: number) => frames.delete(id),
   };
+  const krakenModule = browserModule('lib/kraken', globals);
   const feedModule = {};
-  runInNewContext(feedScript, { ...globals, exports: feedModule });
+  runInNewContext(feedScript, { ...globals, require: () => krakenModule, exports: feedModule });
   const titleModule = browserModule('lib/price-tab-title', globals, browserModule('lib/currency-picker', globals));
   runInNewContext(script, {
-    ...globals, require: (name: string) => name.includes('bitcoin-live-price') ? feedModule : name.includes('price-tab-title') ? titleModule : modules, exports: {},
+    ...globals, require: (name: string) => name.includes('bitcoin-live-price') ? feedModule : name.includes('price-tab-title') ? titleModule : name.includes('kraken') ? krakenModule : modules, exports: {},
   });
   const visibility = (hidden: boolean) => { document.hidden = hidden; document.dispatchEvent(new Event('visibilitychange')); };
   const respondToTicker = async () => {

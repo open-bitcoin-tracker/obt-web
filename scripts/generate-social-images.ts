@@ -2,7 +2,6 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { ui as dictionaries } from '../src/i18n/ui.ts';
 
 const displayFont = fileURLToPath(new URL('./fonts/BarlowCondensed-Bold.ttf', import.meta.url));
 const iconSource = fileURLToPath(new URL('../public/app-icon.png', import.meta.url));
@@ -48,10 +47,7 @@ const png = await sharp({ create: {
   width: 1200, height: 630, channels: 3, background: '#F4F2EB',
 } }).composite(layers).png().toBuffer();
 
-for (const lang of Object.keys(dictionaries)) {
-  const filename = `og-bitcoin-tools${lang === 'en' ? '' : `-${lang}`}.png`;
-  await writeFile(new URL(`../public/${filename}`, import.meta.url), png);
-  console.log(`Generated ${filename} (1200 × 630)`);
-}
+await writeFile(new URL('../public/og-bitcoin-tools.png', import.meta.url), png);
+console.log('Generated og-bitcoin-tools.png (1200 × 630)');
 // Preserve the original shared URL for consumers that already saved it.
 await writeFile(new URL('../public/og-image.png', import.meta.url), png);

@@ -1,3 +1,4 @@
+import { fetchKrakenOhlc } from '../lib/kraken';
 import { DAY_MS, mergeHistory, parseHistory, type HistoryPoint } from '../lib/bitcoin-chart';
 import { parseCandles } from '../lib/bitcoin-range';
 import { cycleAge, cycleChart, cycleChartMarkup, cycleDate, cyclePointAt, formatCompactMoney, formatMultiple, projectionRange, PROJECTION_MODES, xFraction, yFraction, HALVINGS, PLOT_SIZE, type CycleChart, type ProjectionMode } from '../lib/halving-cycles';
@@ -145,11 +146,11 @@ export function initHalvingChart(root: HTMLElement) {
   // The picker and the shared setting stay in step: a choice here saves the setting, and a change elsewhere moves the picker.
   const currencySelect = root.querySelector<HTMLSelectElement>('[data-currency]')!;
   const currencyPicker = root.querySelector<HTMLElement>('[data-currency-picker]')!;
-  bindCurrencySelect(currencySelect, (next) => {
+  const stopCurrency = bindCurrencySelect(currencySelect, (next) => {
     currency = next;
     void refreshRates();
   }, currency);
-  createCurrencyPicker(currencyPicker, currencySelect, { wrapper: currencyPicker });
+  const currencyMenu = createCurrencyPicker(currencyPicker, currencySelect, { wrapper: currencyPicker });
 
   function render(next: CycleChart) {
     chart = next;
@@ -344,7 +345,8 @@ export function initHalvingChart(root: HTMLElement) {
   plot.addEventListener('pointerleave', () => { if (activePointer === undefined && document.activeElement !== plot) clear(); });
   plot.addEventListener('blur', clear);
   // The readout is placed in pixels, so a resize or rotation places it again.
-  window.addEventListener('resize', () => { if (day !== undefined) inspect(day); });
+  const onResize = () => { if (day !== undefined) inspect(day); };
+  window.addEventListener('resize', onResize);
   plot.addEventListener('keydown', (event) => {
     if (!chart) return;
     const step = event.shiftKey ? 30 : 1;
@@ -401,9 +403,10 @@ export function initHalvingChart(root: HTMLElement) {
   cyclePicker.addEventListener('focusout', (event) => {
     if (!cyclePicker.contains(event.relatedTarget as Node | null)) setCyclesOpen(false);
   });
-  document.addEventListener('pointerdown', (event) => {
+  const onDocumentPointerDown = (event: PointerEvent) => {
     if (!cyclePicker.contains(event.target as Node | null)) setCyclesOpen(false);
-  });
+  };
+  document.addEventListener('pointerdown', onDocumentPointerDown);
 
   for (const toggle of toggles) {
     const year = Number(toggle.dataset.cycleToggle);
@@ -434,27 +437,67 @@ export function initHalvingChart(root: HTMLElement) {
   // How the chart is built lives in a drawer opened from the help button beside the menu, as on Global Wealth.
   const helpTrigger = root.querySelector<HTMLButtonElement>('[data-help-trigger]')!;
   const helpDialog = root.querySelector<HTMLDialogElement>('[data-help-dialog]')!;
+  let helpDrawer: ReturnType<typeof createGuideDrawer> | undefined;
   if (typeof helpDialog.showModal === 'function') {
     helpTrigger.hidden = false;
-    const drawer = createGuideDrawer({
+    helpDrawer = createGuideDrawer({
       dialog: helpDialog,
       overview: root.querySelector<HTMLElement>('[data-help-overview]')!,
       heading: root.querySelector<HTMLElement>('[data-help-title]'),
       overviewBody: root.querySelector<HTMLElement>('[data-help-body]'),
       closeButtons: [...root.querySelectorAll<HTMLButtonElement>('[data-help-close]')],
       trigger: helpTrigger,
-      onClose: () => document.documentElement.classList.remove('halving-help-open'),
+      rootClass: 'halving-help-open',
+      dismissTooltip: true,
     });
-    helpTrigger.addEventListener('click', () => {
-      // The tooltip stays hidden after a click until the pointer or focus leaves.
-      helpTrigger.toggleAttribute('data-tooltip-dismissed', true);
-      document.documentElement.classList.add('halving-help-open');
-      drawer.open();
-    });
-    for (const type of ['mouseleave', 'blur']) helpTrigger.addEventListener(type, () => {
-      if (!helpDialog.open) helpTrigger.removeAttribute('data-tooltip-dismissed');
-    });
+    helpTrigger.addEventListener('click', () => helpDrawer!.open());
   }
+
+  let bundledHistory: HistoryPoint[] = [];
+  let recentLoaded = false;
+  let recentLoading = false;
+  let stopped = false;
+
+  async function refreshRecent() {
+    if (stopped || recentLoaded || recentLoading || !bundledHistory.length) return;
+    recentLoading = true;
+    try {
+      const result = await fetchKrakenOhlc('XBTUSD', 1440);
+      if (stopped) return;
+      const recent = parseCandles(result);
+      // Never connect an outdated bundle to recent prices with an invented line.
+      if (recent[0].time > bundledHistory.at(-1)!.time + DAY_MS) throw new Error('Historical data needs updating');
+      setHistory(mergeHistory(bundledHistory, recent));
+      recentStatus = '';
+      recentLoaded = true;
+    } catch {
+      if (stopped) return;
+      recentStatus = interpolate(copy.recentUnavailable, { date: formatDate(new Date(bundledHistory.at(-1)!.time).toISOString().slice(0, 10), locale) });
+    } finally {
+      recentLoading = false;
+    }
+    if (!stopped) draw();
+  }
+
+  const onOnline = () => {
+    if (!recentLoaded) void refreshRecent();
+    if (currency !== 'USD' && fxStatus === 'unavailable') void refreshRates();
+  };
+  const onPageHide = (event: PageTransitionEvent) => {
+    if (event.persisted) return;
+    stopped = true;
+    clearTimeout(enteringTimer);
+    stopCurrency();
+    currencyMenu.destroy();
+    projectionMenu.destroy();
+    helpDrawer?.destroy();
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('online', onOnline);
+    window.removeEventListener('pagehide', onPageHide);
+    document.removeEventListener('pointerdown', onDocumentPointerDown);
+  };
+  window.addEventListener('online', onOnline);
+  window.addEventListener('pagehide', onPageHide);
 
   // The build draws the bundled history in US dollars. The browser converts it to the saved currency and adds
   // Kraken's recent daily closes so the current cycle reaches today.
@@ -470,20 +513,8 @@ export function initHalvingChart(root: HTMLElement) {
       status.textContent = copy.historyUnavailable;
       return;
     }
-    const bundled = history;
+    bundledHistory = history;
     void refreshRates();
-    try {
-      const response = await fetch('https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440', { signal: AbortSignal.timeout(12_000), cache: 'no-store' });
-      if (!response.ok) throw new Error(`Price API: ${response.status}`);
-      const body = await response.json();
-      if (!Array.isArray(body.error) || body.error.length || !body.result) throw new Error('Invalid price response');
-      const recent = parseCandles(body.result);
-      // Never connect an outdated bundle to recent prices with an invented line.
-      if (recent[0].time > bundled.at(-1)!.time + DAY_MS) throw new Error('Historical data needs updating');
-      setHistory(mergeHistory(bundled, recent));
-    } catch {
-      recentStatus = interpolate(copy.recentUnavailable, { date: formatDate(new Date(bundled.at(-1)!.time).toISOString().slice(0, 10), locale) });
-    }
-    draw();
+    await refreshRecent();
   })();
 }

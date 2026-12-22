@@ -15,12 +15,16 @@ interface GuideDrawerOptions {
   closeButtons: HTMLButtonElement[];
   sections?: GuideSection[];
   trigger?: HTMLElement;
+  /** Optional class toggled on `<html>` while the drawer is open (e.g. scroll lock). */
+  rootClass?: string;
+  /** Dismiss `trigger`'s hover/focus tooltip on open until pointer/focus leaves. */
+  dismissTooltip?: boolean;
   onClose?: () => void;
   deferDetailFocus?: boolean;
 }
 
 /** Native dialog lifecycle and two-panel navigation shared by Astro and React guides. */
-export function createGuideDrawer({ dialog, overview, detail, heading, detailHeading, detailBody, overviewBody, back, closeButtons, sections = [], trigger, onClose, deferDetailFocus = false }: GuideDrawerOptions) {
+export function createGuideDrawer({ dialog, overview, detail, heading, detailHeading, detailBody, overviewBody, back, closeButtons, sections = [], trigger, rootClass, dismissTooltip = false, onClose, deferDetailFocus = false }: GuideDrawerOptions) {
   const narrow = window.matchMedia('(max-width: 899px)');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners: (() => void)[] = [];
@@ -90,9 +94,18 @@ export function createGuideDrawer({ dialog, overview, detail, heading, detailHea
     reset();
     returnFocus = trigger ?? document.activeElement as HTMLElement | null;
     opened = true;
+    if (dismissTooltip) trigger?.toggleAttribute('data-tooltip-dismissed', true);
+    if (rootClass) document.documentElement.classList.add(rootClass);
     if (!dialog.open) dialog.showModal();
     if (overviewBody) overviewBody.scrollTop = 0;
     heading?.focus({ preventScroll: true });
+  }
+  if (dismissTooltip && trigger) {
+    for (const type of ['mouseleave', 'blur']) {
+      listen(trigger, type, () => {
+        if (!dialog.open) trigger.removeAttribute('data-tooltip-dismissed');
+      });
+    }
   }
   sections.forEach(section => listen(section.trigger, 'click', () => {
     if (closing) return;
@@ -123,6 +136,7 @@ export function createGuideDrawer({ dialog, overview, detail, heading, detailHea
     reset();
     if (!opened) return;
     opened = false;
+    if (rootClass) document.documentElement.classList.remove(rootClass);
     returnFocus?.focus({ preventScroll: true });
     onClose?.();
   });
@@ -148,6 +162,7 @@ export function createGuideDrawer({ dialog, overview, detail, heading, detailHea
       reset();
       if (opened) {
         opened = false;
+        if (rootClass) document.documentElement.classList.remove(rootClass);
         dialog.close();
         returnFocus?.focus({ preventScroll: true });
       }

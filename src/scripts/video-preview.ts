@@ -1,6 +1,6 @@
 import { subscribeBitcoinPricePoll, type PricePollState } from '../lib/bitcoin-price-poll';
 import type { HistoryPoint } from '../lib/bitcoin-chart';
-import { CurrencyRates } from '../lib/bitcoin-currency';
+import { sharedCurrencyRates } from '../lib/bitcoin-currency';
 import { readDisplayPreferences, subscribeCurrencyPreference } from '../lib/bitcoin-display-preferences';
 
 export function startVideoPreview(root: HTMLElement) {
@@ -19,7 +19,7 @@ export function startVideoPreview(root: HTMLElement) {
   const pauseIcon = toggle.querySelector<SVGElement>('[data-motion-pause]')!;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let currency = readDisplayPreferences().currency;
-  const rates = new CurrencyRates();
+  const rates = sharedCurrencyRates;
   const formatMoney = () => new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
   let money = formatMoney();
   const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

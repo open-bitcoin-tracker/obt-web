@@ -9,9 +9,10 @@
 import { languages, localizedLanguages } from '../src/i18n/languages.ts';
 
 const COOKIE_LOCALES = new Set(languages.map(({ loc }) => loc));
-const PAGE_PATHS = new Set([
-  '', 'price-tracker', 'video-mode', 'android-app', 'a-bit-of-earth',
-  'bitcoin-and-the-dollar', 'about', 'android-app/about', 'privacy',
+export const PAGE_PATHS = new Set([
+  '', 'price-tracker', 'halving-cycles', 'video-mode', 'android-app',
+  'a-bit-of-earth', 'global-wealth', 'bitcoin-and-the-dollar',
+  'about', 'android-app/about', 'privacy',
 ]);
 const COOKIE_NAME = 'lang';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 180;

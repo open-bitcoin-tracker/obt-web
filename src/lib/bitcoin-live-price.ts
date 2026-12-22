@@ -1,4 +1,5 @@
 import type { HistoryPoint } from './bitcoin-chart';
+import { fetchKrakenTickerPrice } from './kraken';
 
 export type PriceFeedState = 'connecting' | 'live' | 'delayed' | 'offline';
 
@@ -55,15 +56,7 @@ export function subscribeBitcoinPrice({ onPrice, onState, keepAliveWhenHidden = 
     const requestLifecycle = lifecycle;
     const requestRevision = streamRevision;
     try {
-      const response = await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD', {
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]), cache: 'no-store',
-      });
-      if (!response.ok) throw new Error(`Price API: ${response.status}`);
-      const body = await response.json();
-      if (!Array.isArray(body.error) || body.error.length || !body.result) throw new Error('Invalid price response');
-      const ticker = Object.values(body.result)[0] as { c?: string[] } | undefined;
-      const price = Number(ticker?.c?.[0]);
-      if (!Number.isFinite(price) || price <= 0) throw new Error('Missing ticker price');
+      const price = await fetchKrakenTickerPrice('XBTUSD', { signal: controller.signal, timeoutMs: 12_000 });
       // Paused pages and newer stream ticks invalidate an in-flight REST result.
       if (active() && lifecycle === requestLifecycle && streamRevision === requestRevision && !streamIsLive()) {
         setState('delayed');

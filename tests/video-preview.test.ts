@@ -64,9 +64,9 @@ function harness(reduced = false, locale = 'en', currency = 'USD', fxFailure = f
       observe() {}
       disconnect() { disconnected = true; }
     },
-    require: () => ({ ...preferences, CurrencyRates: class {
-      current(code: string) { const rate = code === 'USD' ? 1 : rates.get(code); return rate ? { rate } : undefined; }
-      async refreshLatest() { if (fxFailure) throw Error('No rates'); rates.set('EUR', .9); rates.set('GBP', .75); }
+    require: () => ({ ...preferences, sharedCurrencyRates: {
+      current(code: string) { const rate = code === 'USD' ? 1 : rates.get(code); return rate ? { rate } : undefined; },
+      async refreshLatest() { if (fxFailure) throw Error('No rates'); rates.set('EUR', .9); rates.set('GBP', .75); },
     }, subscribeBitcoinPricePoll(callbacks: typeof subscriptions[number]) {
       const subscription = { ...callbacks, stopped: false };
       subscriptions.push(subscription);

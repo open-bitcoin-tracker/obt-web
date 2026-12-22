@@ -84,22 +84,25 @@ function harness(currency = 'USD', fxFailure = false, online = true) {
   const fetch = (url: string, options: { signal: AbortSignal }) => new Promise(resolve => requests.push({ url, signal: options.signal, resolve }));
   const setInterval = (run: () => void, delay: number) => { intervals.set(++nextId, { run, delay }); return nextId; };
   const clearInterval = (id: number) => intervals.delete(id);
-  const poll = browserModule('lib/bitcoin-price-poll', { document, navigator, AbortController, AbortSignal, Date: DateNow, fetch, setInterval, clearInterval });
+  const kraken = browserModule('lib/kraken', { fetch, AbortSignal });
+  const poll = browserModule('lib/bitcoin-price-poll', { document, navigator, AbortController, AbortSignal, Date: DateNow, fetch, setInterval, clearInterval }, kraken);
+  const mockRates = {
+    needsRefresh(code: string) { return code !== 'USD' && !rates.has(code); },
+    current(code: string) { const rate = code === 'USD' ? 1 : rates.get(code); return rate ? { rate } : undefined; },
+    convert(points: HistoryPoint[], code: string) { return code === 'USD' ? points : historyCurrency === code ? points.map(point => ({ ...point, price: point.price * rates.get(code)! })) : undefined; },
+    async refreshLatest() { if (fxFailure) throw Error('No rates'); rates.set('EUR', .9); rates.set('GBP', .75); },
+    async refreshHistory(code: string) { if (fxFailure) throw Error('No history'); historyCurrency = code; },
+  };
   runInNewContext(script, {
     exports: module, document, window, navigator, Intl, AbortController, AbortSignal,
     Date: DateNow,
     require(name: string) {
+      if (name.endsWith('kraken')) return kraken;
       if (name.endsWith('bitcoin-price-poll')) return poll;
       if (name.endsWith('bitcoin-chart')) return chart;
       if (name.endsWith('bitcoin-preview')) return preview;
       if (name.endsWith('bitcoin-display-preferences')) return preferences;
-      if (name.endsWith('bitcoin-currency')) return { CurrencyRates: class {
-        needsRefresh(code: string) { return code !== 'USD' && !rates.has(code); }
-        current(code: string) { const rate = code === 'USD' ? 1 : rates.get(code); return rate ? { rate } : undefined; }
-        convert(points: HistoryPoint[], code: string) { return code === 'USD' ? points : historyCurrency === code ? points.map(point => ({ ...point, price: point.price * rates.get(code)! })) : undefined; }
-        async refreshLatest() { if (fxFailure) throw Error('No rates'); rates.set('EUR', .9); rates.set('GBP', .75); }
-        async refreshHistory(code: string) { if (fxFailure) throw Error('No history'); historyCurrency = code; }
-      } };
+      if (name.endsWith('bitcoin-currency')) return { sharedCurrencyRates: mockRates };
       return { parseCandles: (result: { points: HistoryPoint[] }) => result.points };
     },
     fetch, setInterval, clearInterval,

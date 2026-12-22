@@ -29,22 +29,6 @@ export function htmlLang(currentLocale: string | undefined): string {
   return resolveLang(currentLocale);
 }
 
-// The keepandroidopen.org banner only ships a subset of languages; anything
-// else degrades to English rather than 404-ing its localized content.
-const KAO_SUPPORTED = new Set(['en', 'es', 'de', 'fr', 'it', 'pt', 'ru', 'tr']);
-
-/**
- * Map the active locale to a `lang=` value the KeepAndroidOpen banner script
- * supports, falling back to English. Tries the full code then the base
- * subtag (so 'pt-BR' → 'pt').
- */
-export function kaoLang(currentLocale: string | undefined): string {
-  const lang = resolveLang(currentLocale);
-  if (KAO_SUPPORTED.has(lang)) return lang;
-  const base = lang.split('-')[0];
-  return KAO_SUPPORTED.has(base) ? base : 'en';
-}
-
 /**
  * Strip a leading locale segment from a pathname, returning the locale-agnostic
  * remainder ('' for home, 'about', 'privacy'). Used to build the same page's

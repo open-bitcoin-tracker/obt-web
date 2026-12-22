@@ -12,12 +12,14 @@ function harness() {
   const intervals = new Map<number, { run: () => void; delay: number }>();
   let nextId = 0;
   let now = 1_000_000;
+  const fetch = (url: string, options: { signal: AbortSignal }) => new Promise(resolve => requests.push({ url, signal: options.signal, resolve }));
+  const kraken = browserModule('lib/kraken', { fetch, AbortSignal });
   const poll = browserModule('lib/bitcoin-price-poll', {
     document, navigator, AbortController, AbortSignal, Date: { now: () => now },
-    fetch: (url: string, options: { signal: AbortSignal }) => new Promise(resolve => requests.push({ url, signal: options.signal, resolve })),
+    fetch,
     setInterval: (run: () => void, delay: number) => { intervals.set(++nextId, { run, delay }); return nextId; },
     clearInterval: (id: number) => intervals.delete(id),
-  });
+  }, kraken);
   const subscriber = () => {
     const seen = { points: [] as HistoryPoint[], states: [] as PricePollState[] };
     const stop: () => void = poll.subscribeBitcoinPricePoll({ onPrice: (point: HistoryPoint) => seen.points.push(point), onState: (state: PricePollState) => seen.states.push(state) });
