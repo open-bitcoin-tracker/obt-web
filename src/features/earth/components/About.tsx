@@ -10,7 +10,7 @@ import './About.css';
 
 const sectionIds = ['calculation', 'privacy', 'sources'] as const;
 type GuideSection = (typeof sectionIds)[number];
-const repositoryUrl = 'https://github.com/open-bitcoin-tracker/open-bitcoin-tracker-web';
+const repositoryUrl = 'https://github.com/open-bitcoin-tracker/obt-web';
 
 function ModelDetails({ section, copy, lang }: { section: GuideSection; copy: EarthCopy; lang: string }) {
   const number = new Intl.NumberFormat(lang);
