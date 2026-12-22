@@ -6,11 +6,14 @@ import { ui as dictionaries } from '../src/i18n/ui.ts';
 
 const displayFont = fileURLToPath(new URL('./fonts/BarlowCondensed-Bold.ttf', import.meta.url));
 const iconSource = fileURLToPath(new URL('../public/app-icon.png', import.meta.url));
+const appIconSource = fileURLToPath(new URL('../public/obt-stacks-icon.png', import.meta.url));
 
 // Page icons render at up to 96 CSS pixels. Keep them sharp at 3x density
 // without making every visitor download the 1024-pixel source used for artwork.
 await sharp(iconSource).resize(288, 288).webp({ quality: 85 })
   .toFile(fileURLToPath(new URL('../public/app-icon.webp', import.meta.url)));
+await sharp(appIconSource).resize(288, 288).webp({ quality: 85 })
+  .toFile(fileURLToPath(new URL('../public/obt-stacks-icon.webp', import.meta.url)));
 
 async function titleLayer(word: string, top: number): Promise<sharp.OverlayOptions> {
   const input = await sharp({ text: {
