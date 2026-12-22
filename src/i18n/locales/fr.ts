@@ -10,7 +10,7 @@ export const fr: Dict = {
     home: {
       title: 'OBT Stacks pour Android',
       description:
-        'Une application Android open source et respectueuse de la vie privée pour tracker la valeur de tes stacks de Bitcoin. Pas de comptes, pas d’analyses, pas de télémétrie.',
+        'Une application Android open source et respectueuse de la vie privée pour tracker la valeur de tes stacks de Bitcoin. Pas de compte, pas d’analytics, pas de télémétrie.',
     },
     about: {
       title: 'À propos — Open Bitcoin Tracker',
@@ -36,7 +36,7 @@ export const fr: Dict = {
     earthDescription: 'Explore Bitcoin comme une part des terres émergées de la planète.',
     wealthDescription: 'Compare la capitalisation de Bitcoin à celle des autres actifs.',
     halvingDescription: 'Compare le cours du Bitcoin après chaque halving.',
-    supplyDescription: 'Découvre comment la masse monétaire des monnaies fiat augmente chaque année, tandis que celle du bitcoin reste inchangée.',
+    supplyDescription: 'Découvre comment la masse monétaire fiat augmente chaque année, contrairement au bitcoin.',
   },
 
   nav: {
@@ -66,7 +66,7 @@ export const fr: Dict = {
     altSuffix: '',
     highlights: {
       fast: 'Rapide',
-      secure: 'Sécurisée',
+      secure: 'Sécurisé',
       openSource: 'Open source',
     },
     reasons: [
@@ -92,11 +92,11 @@ export const fr: Dict = {
   },
 
   prices: {
-    heading: 'Prix passés et futurs',
-    sub: 'Analysez les tendances historiques et projetez la valeur future.',
+    heading: 'Valeur historique et projections',
+    sub: 'Vois comment ton stack a évolué au fil des années et projette sa valeur future.',
     cards: [
-      { title: 'Suivi des prix historiques', body: 'Analysez les données de prix historiques du Bitcoin.' },
-      { title: 'Outils de projection future', body: 'Simulez la valeur en fonction des objectifs de prix.' },
+      { title: 'Historique des cours', body: 'Analyse l’historique du cours du Bitcoin.' },
+      { title: 'Outils de projection future', body: 'Simule la valeur selon tes objectifs de prix.' },
     ],
   },
 
@@ -105,14 +105,14 @@ export const fr: Dict = {
     sub: 'Tes données restent sur ton téléphone.',
     cards: [
       { title: 'Aucun compte', body: 'Aucune inscription. Installe l’app et c’est parti.' },
-      { title: 'Aucun pistage', body: 'Zéro analyse, aucune pub, aucun fingerprinting.' },
+      { title: 'Aucun pistage', body: 'Zéro analytics, aucune pub, aucun fingerprinting.' },
       { title: 'Uniquement sur l’appareil', body: 'Tes stacks restent sur ton téléphone. Rien n’est envoyé.' },
       { title: 'Open source', body: 'Licence MIT. Don’t trust, verify.' },
     ],
   },
 
   kao: {
-    body: 'À partir de septembre 2026, Google exigera de chaque développeur Android qu’il s’enregistre et vérifie son identité, même pour les applications installées en dehors du Play Store. Cela menace les applications open source comme celle-ci.',
+    body: 'Google exigera de chaque développeur Android qu’il s’enregistre et vérifie son identité, même pour les applications installées en dehors du Play Store. Cela menace les applications open source comme celle-ci.',
     linkText: 'En savoir plus sur keepandroidopen.org',
   },
 
@@ -153,7 +153,7 @@ export const fr: Dict = {
   about: {
     h1: 'À propos',
     dataSourcesHeader: 'Sources de données de l’application Android',
-    note: 'L’application n’a aucune association avec ces fournisseurs.',
+    note: 'L’application n’est affiliée à aucun de ces fournisseurs.',
     licenses: 'Licence MIT sur GitHub',
     madeBy: 'Par Max Hodler',
     forGrandma: 'Pour ma grand-mère 🌼',
@@ -167,12 +167,12 @@ export const fr: Dict = {
     h1: 'Politique de confidentialité',
     lastUpdated: 'Dernière mise à jour : 26 mai 2026',
     intro:
-      'Cette politique décrit quelles données l’application Android OBT Stacks (« l’app ») traite, stocke et transmet. L’app est publiée en tant que logiciel open source sous licence MIT.',
+      'Cette politique décrit les données que l’application Android OBT Stacks (« l’app ») traite, stocke et transmet. L’app est publiée en tant que logiciel open source sous licence MIT.',
     sections: [
       {
         heading: '1. Résumé',
         paras: [
-          'L’app ne collecte aucune donnée personnelle. Il n’y a ni comptes utilisateur, ni analyses, ni identifiants publicitaires, ni télémétrie. Toutes les données que tu saisis dans l’app restent sur ton appareil.',
+          'L’app ne collecte aucune donnée personnelle. Il n’y a ni compte utilisateur, ni outil d’analyse, ni identifiant publicitaire, ni télémétrie. Toutes les données que tu saisis dans l’app restent sur ton appareil.',
         ],
       },
       {
@@ -181,7 +181,7 @@ export const fr: Dict = {
           'Les informations suivantes sont stockées localement dans le stockage privé de l’app et ne sont transmises à aucun serveur exploité par le développeur :',
         ],
         list: [
-          'Les noms de stacks et les montants de solde en Bitcoin que tu saisis.',
+          'Les noms de stacks et les soldes en Bitcoin que tu saisis.',
           'Les préférences de l’application et les paramètres d’affichage.',
           'La configuration facultative de déverrouillage par code PIN ou biométrie, conservée dans l’Android Keystore.',
         ],

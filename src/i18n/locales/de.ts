@@ -5,15 +5,15 @@ export const de: Dict = {
     landing: {
       title: 'Open Bitcoin Tracker',
       description:
-        'Open-Source-Bitcoin-Tools: Live-Preis-Charts, Halving-Zyklen, globale Vermögensvergleiche, Videomodus und die OBT Stacks Portfolio-App für Android.',
+        'Open-Source-Bitcoin-Tools: Live-Kurscharts, Halving-Zyklen, globale Vermögensvergleiche, Videomodus und die Portfolio-App OBT Stacks für Android.',
     },
     home: {
       title: 'OBT Stacks für Android',
       description:
-        'Eine datenschutzfreundliche, quelloffene Android-App, um den Wert deiner Bitcoin-Stacks zu tracken. Keine Konten, keine Analytik, keine Telemetrie.',
+        'Eine datenschutzfreundliche, quelloffene Android-App, um den Wert deiner Bitcoin-Stacks zu tracken. Keine Konten, keine Analytics, keine Telemetrie.',
     },
     about: {
-      title: 'Über — Open Bitcoin Tracker',
+      title: 'Über OBT — Open Bitcoin Tracker',
       description:
         'Entdecke die kostenlosen Open-Source-Bitcoin-Tools und die Android-Portfolio-App von Open Bitcoin Tracker, mit Projektinformationen und Datenquellen.',
     },
@@ -36,7 +36,7 @@ export const de: Dict = {
     earthDescription: 'Entdecke Bitcoin als Anteil an der Landfläche der Erde.',
     wealthDescription: 'Vergleiche die Marktkapitalisierung von Bitcoin mit anderen Anlagen.',
     halvingDescription: 'Vergleiche den Bitcoin-Kurs nach jedem Halving.',
-    supplyDescription: 'Sieh, wie die Fiat-Geldmenge jedes Jahr steigt und die von Bitcoin nicht.',
+    supplyDescription: 'Schau dir an, wie die Fiat-Geldmenge jedes Jahr wächst – und die von Bitcoin nicht.',
   },
 
   nav: {
@@ -83,7 +83,7 @@ export const de: Dict = {
 
   themes: {
     heading: 'Hodln mit Stil',
-    sub: 'Vier Themes, die automatisch dem Modus deines Systems folgen.',
+    sub: 'Vier Themes, die sich automatisch an deinen Systemmodus anpassen.',
     regionAria: 'App-Themes',
     showAria: 'Screenshot von {label} anzeigen',
     altPrefix: 'OBT Stacks — ',
@@ -92,11 +92,11 @@ export const de: Dict = {
   },
 
   prices: {
-    heading: 'Vergangene und zukünftige Preise',
-    sub: 'Historische Trends analysieren und zukünftigen Wert prognostizieren.',
+    heading: 'Wertentwicklung und Prognosen',
+    sub: 'Schau dir an, wie sich dein Stack in den letzten Jahren entwickelt hat, und spiele zukünftige Werte durch.',
     cards: [
-      { title: 'Historische Preisverfolgung', body: 'Analysieren Sie historische Bitcoin-Preisdaten.' },
-      { title: 'Zukünftige Projektionswerkzeuge', body: 'Simulieren Sie den Wert basierend auf Zielpreisen.' },
+      { title: 'Historisches Kurs-Tracking', body: 'Analysiere historische Bitcoin-Kurse.' },
+      { title: 'Prognose-Tools', body: 'Simuliere den Wert anhand eigener Zielkurse.' },
     ],
   },
 
@@ -120,7 +120,7 @@ export const de: Dict = {
     copyright: '© 2026 · MIT-Lizenz',
     appHeader: 'App',
     projectHeader: 'Projekt',
-    about: 'Über',
+    about: 'Über OBT',
     privacy: 'Datenschutzerklärung',
     github: 'GitHub',
     reportBug: 'Fehler melden',
@@ -151,7 +151,7 @@ export const de: Dict = {
   },
 
   about: {
-    h1: 'Über',
+    h1: 'Über OBT Stacks',
     dataSourcesHeader: 'Datenquellen der Android-App',
     note: 'Die App steht in keiner Verbindung zu diesen Anbietern.',
     licenses: 'MIT-Lizenz auf GitHub',
@@ -172,7 +172,7 @@ export const de: Dict = {
       {
         heading: '1. Zusammenfassung',
         paras: [
-          'Die App erhebt keine personenbezogenen Daten. Es gibt keine Benutzerkonten, keine Analytik, keine Werbe-IDs und keine Telemetrie. Alle Daten, die du in der App eingibst, bleiben auf deinem Gerät.',
+          'Die App erhebt keine personenbezogenen Daten. Es gibt keine Benutzerkonten, keine Analyse-Tools, keine Werbe-IDs und keine Telemetrie. Alle Daten, die du in der App eingibst, bleiben auf deinem Gerät.',
         ],
       },
       {
@@ -181,9 +181,9 @@ export const de: Dict = {
           'Die folgenden Informationen werden lokal im privaten Speicher der App gespeichert und nicht an einen vom Entwickler betriebenen Server übermittelt:',
         ],
         list: [
-          'Stack-Namen und Bitcoin-Guthabenbeträge, die du eingibst.',
-          'Anwendungseinstellungen und Anzeigeeinstellungen.',
-          'Optionale PIN- oder biometrische Entsperrkonfiguration, im Android-Keystore gespeichert.',
+          'Stack-Namen und Bitcoin-Beträge, die du eingibst.',
+          'App- und Anzeigeeinstellungen.',
+          'Optionale Einstellungen zum Entsperren per PIN oder Biometrie, gespeichert im Android-Keystore.',
         ],
         parasAfter: [
           'Das automatische Android-Backup zu Google Drive ist für diese Anwendung deaktiviert, sodass lokal gespeicherte Daten über diesen Mechanismus nicht auf die Server von Google kopiert werden.',
@@ -192,7 +192,7 @@ export const de: Dict = {
       {
         heading: '3. Netzwerkanfragen',
         paras: [
-          'Um Marktdaten und On-Chain-Informationen anzuzeigen, stellt die App Anfragen an die folgenden Drittanbieterdienste. Diesen Anfragen wird keine Konto-ID, Geräte-ID oder Tracking-Parameter beigefügt.',
+          'Um Marktdaten und On-Chain-Informationen anzuzeigen, stellt die App Anfragen an die folgenden Drittanbieterdienste. Diesen Anfragen werden weder Konto- oder Geräte-IDs noch Tracking-Parameter beigefügt.',
         ],
         list: [
           'Kraken — BTC-Preisdaten in Echtzeit (WebSocket).',
@@ -211,7 +211,7 @@ export const de: Dict = {
           'Benutzerkonten, Anmeldedaten oder E-Mail-Adressen.',
           'Analyse- oder Nutzungsdaten (z. B. Firebase Analytics, Sentry, Mixpanel).',
           'Werbe-IDs oder Werbe-SDKs.',
-          'Absturzberichte außerhalb des Geräts.',
+          'Externe Absturzberichte.',
         ],
       },
       {
@@ -228,7 +228,7 @@ export const de: Dict = {
       {
         heading: '6. Quellcode',
         paras: [
-          'Der vollständige Quellcode der App ist öffentlich verfügbar und kann unter den Bedingungen der MIT-Lizenz unabhängig geprüft, gebaut oder verändert werden.',
+          'Der vollständige Quellcode der App ist öffentlich verfügbar und kann unter den Bedingungen der MIT-Lizenz unabhängig geprüft, kompiliert oder verändert werden.',
         ],
         repoLabel: 'Repository:',
       },

@@ -111,7 +111,7 @@ export const en = {
     sub: 'See how your stack performed in previous years and project its future value.',
     cards: [
       { title: 'Historical price tracking', body: 'Analyze historical Bitcoin price data.' },
-      { title: 'Future projection tools', body: 'Simulate value based on target price targets.' },
+      { title: 'Future projection tools', body: 'Simulate value based on target prices.' },
     ],
   },
 

@@ -10,7 +10,7 @@ export const ptBR: Dict = {
     home: {
       title: 'OBT Stacks para Android',
       description:
-        'Um app Android de código aberto e focado em privacidade para trackear o valor dos seus stacks de Bitcoin. Sem contas, sem análises, sem telemetria.',
+        'Um app Android de código aberto e focado em privacidade para trackear o valor dos seus stacks de Bitcoin. Sem contas, sem analytics, sem telemetria.',
     },
     about: {
       title: 'Sobre — Open Bitcoin Tracker',
@@ -82,7 +82,7 @@ export const ptBR: Dict = {
   },
 
   themes: {
-    heading: 'Holde com estilo',
+    heading: 'Hodle com estilo',
     sub: 'Quatro temas que seguem automaticamente o modo do seu sistema.',
     regionAria: 'Temas do app',
     showAria: 'Mostrar a captura de tela de {label}',
@@ -92,10 +92,10 @@ export const ptBR: Dict = {
   },
 
   prices: {
-    heading: 'Preços passados e futuros',
-    sub: 'Analise tendências históricas e projete o valor futuro.',
+    heading: 'Valor histórico e projeções',
+    sub: 'Veja como seu stack se saiu nos anos anteriores e projete o valor futuro.',
     cards: [
-      { title: 'Acompanhamento de preços históricos', body: 'Analise dados de preços históricos do Bitcoin.' },
+      { title: 'Histórico de preços', body: 'Analise dados de preços históricos do Bitcoin.' },
       { title: 'Ferramentas de projeção futura', body: 'Simule o valor com base em preços-alvo.' },
     ],
   },
@@ -105,14 +105,14 @@ export const ptBR: Dict = {
     sub: 'Seus dados ficam no seu celular.',
     cards: [
       { title: 'Sem contas', body: 'Sem cadastro. Instale o app e comece a trackear.' },
-      { title: 'Sem rastreamento', body: 'Zero análises, zero anúncios, zero fingerprinting.' },
+      { title: 'Sem rastreamento', body: 'Zero analytics, zero anúncios, zero fingerprinting.' },
       { title: 'Somente no dispositivo', body: 'Seus stacks ficam no seu celular. Nada é enviado pra lugar nenhum.' },
       { title: 'Código aberto', body: 'Licença MIT. Não confie, verifique.' },
     ],
   },
 
   kao: {
-    body: 'A partir de setembro de 2026, o Google passará a exigir que todo desenvolvedor Android se registre e verifique sua identidade, mesmo para apps instalados fora da Play Store. Isso ameaça apps de código aberto como este.',
+    body: 'O Google vai exigir que todo desenvolvedor Android se registre e verifique sua identidade, mesmo para apps instalados fora da Play Store. Isso ameaça apps de código aberto como este.',
     linkText: 'Saiba mais em keepandroidopen.org',
   },
 
@@ -167,12 +167,12 @@ export const ptBR: Dict = {
     h1: 'Política de Privacidade',
     lastUpdated: 'Última atualização: 26 de maio de 2026',
     intro:
-      'Esta política descreve quais dados o aplicativo Android OBT Stacks («o app») processa, armazena e transmite. O app é publicado como software de código aberto sob a Licença MIT.',
+      'Esta política descreve quais dados o aplicativo Android OBT Stacks ("o app") processa, armazena e transmite. O app é publicado como software de código aberto sob a Licença MIT.',
     sections: [
       {
         heading: '1. Resumo',
         paras: [
-          'O app não coleta dados pessoais. Não há contas de usuário, análises, identificadores de publicidade nem telemetria. Todos os dados que você insere no app permanecem no seu dispositivo.',
+          'O app não coleta dados pessoais. Não há contas de usuário, analytics, identificadores de publicidade nem telemetria. Todos os dados que você insere no app permanecem no seu dispositivo.',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const ptBR: Dict = {
           'Contas de usuário, credenciais de login ou endereços de e-mail.',
           'Dados de análise ou de uso do produto (por exemplo, Firebase Analytics, Sentry, Mixpanel).',
           'Identificadores de publicidade ou SDKs de publicidade.',
-          'Relatórios de falhas fora do dispositivo.',
+          'Relatórios de falhas enviados para fora do dispositivo.',
         ],
       },
       {
@@ -222,7 +222,7 @@ export const ptBR: Dict = {
           'Autenticação biométrica (opcional) — quando ativada, o app usa a API BiometricPrompt do Android para desbloquear localmente. Os dados biométricos são gerenciados pelo sistema operacional Android; o app nunca os recebe nem os armazena.',
         ],
         parasAfter: [
-          'O app não solicita acesso a contatos, localização, câmera, microfone nem ao armazenamento de arquivos geral.',
+          'O app não solicita acesso a contatos, localização, câmera, microfone nem ao armazenamento geral de arquivos.',
         ],
       },
       {
@@ -241,7 +241,7 @@ export const ptBR: Dict = {
       {
         heading: '8. Alterações nesta política',
         paras: [
-          'Se esta política for atualizada, a versão revisada será publicada nesta página e a data de «Última atualização» acima será modificada para refletir a data da alteração. Mudanças significativas nas práticas de tratamento de dados, se houver, serão refletidas aqui.',
+          'Se esta política for atualizada, a versão revisada será publicada nesta página e a data de "Última atualização" acima será modificada para refletir a data da alteração. Mudanças significativas nas práticas de tratamento de dados, se houver, serão refletidas aqui.',
         ],
       },
       {

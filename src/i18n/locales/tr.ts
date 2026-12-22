@@ -5,12 +5,12 @@ export const tr: Dict = {
     landing: {
       title: 'Open Bitcoin Tracker',
       description:
-        'Açık kaynaklı Bitcoin araçları: canlı fiyat grafikleri, halving döngüleri, küresel servet karşılaştırmaları, video modu ve Android için OBT Stacks uygulaması.',
+        'Açık kaynaklı Bitcoin araçları: canlı fiyat grafikleri, halving döngüleri, küresel servet karşılaştırmaları, video modu ve Android için OBT Stacks portföy uygulaması.',
     },
     home: {
       title: 'Android için OBT Stacks',
       description:
-        "Bitcoin stack'lerinizin değerini takip etmek için gizliliğe önem veren, açık kaynaklı bir Android uygulaması. Hesap yok, analiz yok, telemetri yok.",
+        "Bitcoin stack'lerinin değerini takip etmek için gizlilik odaklı, açık kaynaklı bir Android uygulaması. Hesap yok, analiz yok, telemetri yok.",
     },
     about: {
       title: 'Hakkında — Open Bitcoin Tracker',
@@ -20,7 +20,7 @@ export const tr: Dict = {
     privacy: {
       title: 'Gizlilik Politikası — OBT Stacks',
       description:
-        "OBT Stacks için gizlilik politikası: Bitcoin stack'lerinizin değerini takip etmek için gizliliğe önem veren, açık kaynaklı bir Android uygulaması.",
+        "OBT Stacks için gizlilik politikası: Bitcoin stack'lerinin değerini takip etmek için gizlilik odaklı, açık kaynaklı bir Android uygulaması.",
     },
     ogImageAlt: 'Open Bitcoin Tracker — ücretsiz, açık kaynaklı Bitcoin araçları ve Android uygulaması',
   },
@@ -33,10 +33,10 @@ export const tr: Dict = {
     appDescription: 'Anahtar veya kurtarma ifadesi gerekmez. Bitcoin miktarlarını elle girersin. Uygulamayla işlem yapamazsın, ama biriktirdiğin bitcoinlerin değerini görmek için çok kullanışlıdır.',
     priceTracker: 'Fiyat takibi',
     priceDescription: 'Canlı Bitcoin fiyatı ve 2010’dan bu yana fiyat geçmişi.',
-    earthDescription: 'Bitcoin’i Dünya’nın kara yüzeyinin bir payı olarak keşfet.',
+    earthDescription: 'Bitcoin’i Dünya’daki karaların bir payı olarak keşfet.',
     wealthDescription: 'Bitcoin’in piyasa değerini diğer varlıklarla karşılaştır.',
     halvingDescription: 'Her halving’den sonra Bitcoin fiyatını karşılaştır.',
-    supplyDescription: 'İtibari para arzının her yıl nasıl arttığını ve bitcoin arzının artmadığını gör.',
+    supplyDescription: 'İtibari para arzı her yıl artarken bitcoin arzının neden artmadığını gör.',
   },
 
   nav: {
@@ -57,8 +57,8 @@ export const tr: Dict = {
 
   hero: {
     forAndroid: 'Android için',
-    subtitle: 'Android için açık kaynaklı bitcoin portföy takipçisi',
-    tagline: 'Android için açık kaynaklı bitcoin portföy takipçisi.',
+    subtitle: 'Android için açık kaynaklı bitcoin portföy takip uygulaması',
+    tagline: 'Android için açık kaynaklı bitcoin portföy takip uygulaması.',
     downloadApk: 'APK indir',
     viewGithub: "GitHub'da görüntüle",
     viewZapstore: 'Zapstore',
@@ -83,7 +83,7 @@ export const tr: Dict = {
 
   themes: {
     heading: 'Tarzınla hodla',
-    sub: 'Sisteminin moduna otomatik uyan dört tema.',
+    sub: 'Sistem moduna otomatik uyan dört tema.',
     regionAria: 'Uygulama temaları',
     showAria: '{label} ekran görüntüsünü göster',
     altPrefix: 'OBT Stacks — ',
@@ -92,11 +92,11 @@ export const tr: Dict = {
   },
 
   prices: {
-    heading: 'Geçmiş ve gelecek fiyatlar',
-    sub: 'Geçmiş trendleri analiz edin ve gelecekteki değeri tahmin edin.',
+    heading: 'Geçmiş değer ve projeksiyonlar',
+    sub: 'Stack’inin geçmiş yıllardaki performansını gör ve gelecekteki değerini hesapla.',
     cards: [
-      { title: 'Geçmiş fiyat takibi', body: 'Geçmiş Bitcoin fiyat verilerini analiz edin.' },
-      { title: 'Gelecek projeksiyon araçları', body: 'Hedef fiyatlara göre değer simülasyonu yapın.' },
+      { title: 'Geçmiş fiyat takibi', body: 'Geçmiş Bitcoin fiyat verilerini incele.' },
+      { title: 'Gelecek projeksiyon araçları', body: 'Hedef fiyatlara göre değer simülasyonu yap.' },
     ],
   },
 
@@ -105,14 +105,14 @@ export const tr: Dict = {
     sub: 'Verilerin telefonunda kalır.',
     cards: [
       { title: 'Hesap yok', body: 'Kayıt yok. Uygulamayı kur ve takibe başla.' },
-      { title: 'Takip yok', body: 'Sıfır analiz, reklam yok, parmak izi yok.' },
-      { title: 'Yalnızca cihazda', body: "Stack'lerin telefonunda kalır. Hiçbir şey yüklenmez." },
+      { title: 'İzleme yok', body: 'Sıfır analiz, reklam yok, parmak izi takibi yok.' },
+      { title: 'Yalnızca cihazda', body: "Stack'lerin telefonunda kalır. Hiçbir veri sunucuya gönderilmez." },
       { title: 'Açık kaynak', body: 'MIT Lisansı. Güvenme, doğrula.' },
     ],
   },
 
   kao: {
-    body: "Eylül 2026'dan itibaren Google, Play Store dışında kurulan uygulamalar için bile her Android geliştiricisinin kaydolmasını ve kimliğini doğrulamasını zorunlu kılacak. Bu, bunun gibi açık kaynaklı uygulamaları tehdit ediyor.",
+    body: 'Google, Play Store dışında kurulan uygulamalar için bile her Android geliştiricisinin kaydolmasını ve kimliğini doğrulamasını zorunlu kılacak. Bu durum, bunun gibi açık kaynaklı uygulamaları tehdit ediyor.',
     linkText: 'Daha fazla bilgi: keepandroidopen.org',
   },
 
@@ -134,13 +134,13 @@ export const tr: Dict = {
     fx: "Para birimi dönüşümleri",
     ecb: "Avrupa Merkez Bankası referans döviz kurları",
     earthSources: "Hesaplama ve harita kaynakları aracın Hakkında panelinde",
-    halvingSources: "Yukarıdaki geçmiş fiyatlar ve döviz çevirileri, her halving gününden itibaren sayılır ({blocks} numaralı bloklar)",
+    halvingSources: "Yukarıdaki geçmiş fiyatlar ve para birimi dönüşümleri, her halving gününden itibaren hesaplanır ({blocks} numaralı bloklar)",
     contributeHeading: "Açık kaynak. Katkına açık.",
     contributeIntro: "Kodu incele, bir araç öner, hata bildir veya çevirilere yardım et.",
     repositories: "Kod depoları {website} ve {app} için ayrı tutuluyor.",
     issues: "Katılmak için {websiteIssues} veya {appIssues} sayfalarını kullan.",
     license: "Uygulama kodu MIT lisansı altında sunuluyor ({websiteLicense}, {appLicense}).",
-    credits: "Üçüncü taraf verileri, haritalar, yazı tipleri ve medya kendi lisanslarını ve atıflarını korur.",
+    credits: "Üçüncü taraf veriler, haritalar, yazı tipleri ve medya kendi lisans ve atıf koşullarına tabidir.",
     website: "web sitesi",
     app: "Android uygulaması",
     websiteIssues: "web sitesi sorunları",
@@ -155,9 +155,9 @@ export const tr: Dict = {
     dataSourcesHeader: 'Android uygulaması için veri kaynakları',
     note: 'Uygulamanın bu sağlayıcılarla hiçbir ilişkisi yoktur.',
     licenses: "GitHub'da MIT lisansı",
-    madeBy: 'Max Hodler tarafından',
+    madeBy: 'Geliştirici: Max Hodler',
     forGrandma: 'Babaannem için 🌼',
-    profileHeader: 'Max Hodler tarafından oluşturuldu',
+    profileHeader: 'Max Hodler tarafından geliştirildi',
     followAria: "X'te Max Hodler",
     primalAria: "Nostr'da Max Hodler",
     dataSourceLabels: ['Güncel fiyatlar', 'Geçmiş fiyatlar', 'Geçmiş döviz kurları', 'Mempool ve hashrate'],
@@ -167,21 +167,21 @@ export const tr: Dict = {
     h1: 'Gizlilik Politikası',
     lastUpdated: 'Son güncelleme: 26 Mayıs 2026',
     intro:
-      'Bu politika, OBT Stacks Android uygulamasının («uygulama») hangi verileri işlediğini, sakladığını ve ilettiğini açıklar. Uygulama, MIT Lisansı altında açık kaynaklı yazılım olarak yayımlanmaktadır.',
+      'Bu politika, OBT Stacks Android uygulamasının (“uygulama”) hangi verileri işlediğini, sakladığını ve ilettiğini açıklar. Uygulama, MIT Lisansı altında açık kaynaklı yazılım olarak yayımlanmaktadır.',
     sections: [
       {
         heading: '1. Özet',
         paras: [
-          'Uygulama kişisel veri toplamaz. Kullanıcı hesabı, analiz, reklam tanımlayıcısı ve telemetri yoktur. Uygulamaya girdiğiniz tüm veriler cihazınızda kalır.',
+          'Uygulama kişisel veri toplamaz. Kullanıcı hesabı, analiz, reklam tanımlayıcısı ve telemetri yoktur. Uygulamaya girdiğin tüm veriler cihazında kalır.',
         ],
       },
       {
-        heading: '2. Cihazınızda saklanan veriler',
+        heading: '2. Cihazında saklanan veriler',
         paras: [
           'Aşağıdaki bilgiler uygulamanın özel depolama alanında yerel olarak saklanır ve geliştirici tarafından işletilen herhangi bir sunucuya iletilmez:',
         ],
         list: [
-          'Girdiğiniz stack adları ve Bitcoin bakiye miktarları.',
+          'Girdiğin stack adları ve Bitcoin bakiye miktarları.',
           'Uygulama tercihleri ve görüntüleme ayarları.',
           "Android Keystore'da tutulan isteğe bağlı PIN veya biyometrik kilit açma yapılandırması.",
         ],
@@ -208,10 +208,10 @@ export const tr: Dict = {
         heading: '4. Toplanmayan veriler',
         paras: ['Uygulama aşağıdakilerden hiçbirini toplamaz, iletmez veya saklamaz:'],
         list: [
-          'Kullanıcı hesapları, oturum açma kimlik bilgileri veya e-posta adresleri.',
+          'Kullanıcı hesapları, oturum açma bilgileri veya e-posta adresleri.',
           'Analiz veya ürün kullanım verileri (ör. Firebase Analytics, Sentry, Mixpanel).',
           "Reklam tanımlayıcıları veya reklam SDK'ları.",
-          'Cihaz dışı çökme raporları.',
+          'Cihaz dışına gönderilen çökme raporları.',
         ],
       },
       {
@@ -228,7 +228,7 @@ export const tr: Dict = {
       {
         heading: '6. Kaynak kodu',
         paras: [
-          'Uygulamanın eksiksiz kaynak kodu herkese açıktır ve MIT Lisansı koşulları altında bağımsız olarak denetlenebilir, derlenebilir veya değiştirilebilir.',
+          'Uygulamanın kaynak kodunun tamamı herkese açıktır ve MIT Lisansı koşulları altında bağımsız olarak denetlenebilir, derlenebilir veya değiştirilebilir.',
         ],
         repoLabel: 'Depo:',
       },
@@ -241,12 +241,12 @@ export const tr: Dict = {
       {
         heading: '8. Bu politikadaki değişiklikler',
         paras: [
-          'Bu politika güncellenirse, gözden geçirilmiş sürüm bu sayfada yayımlanır ve yukarıdaki «Son güncelleme» tarihi değişikliğin tarihini yansıtacak şekilde değiştirilir. Veri işleme uygulamalarında önemli değişiklikler varsa burada belirtilir.',
+          'Bu politika güncellenirse, gözden geçirilmiş sürüm bu sayfada yayımlanır ve yukarıdaki “Son güncelleme” tarihi değişikliğin tarihini yansıtacak şekilde güncellenir. Veri işleme uygulamalarında önemli değişiklikler varsa burada belirtilir.',
         ],
       },
       {
         heading: '9. İletişim',
-        contactBefore: 'Bu politikayla ilgili sorular, proje deposunda bir issue olarak gönderilebilir:',
+        contactBefore: 'Bu politikayla ilgili sorular, proje deposunda sorun (issue) açarak iletilebilir:',
         contactAfter: '.',
       },
     ],

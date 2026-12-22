@@ -29,8 +29,8 @@ export const es: Dict = {
     toolsLabel: 'Explora las herramientas',
     openChart: 'Abrir el gráfico',
     appTitle: 'OBT Stacks para Android',
-    openApp: 'Mas info sobre la app',
-    appDescription: 'No le hacen falta llaves ni semillas, las cantidades se meten a mano. No puedes hacer transacciones, pero es muy conveniente para ver lo que valen tus stacks de bitcoin.',
+    openApp: 'Más info sobre la app',
+    appDescription: 'No le hacen falta llaves ni semillas; las cantidades se meten a mano. No puedes hacer transacciones, pero viene genial para ver cuánto valen tus stacks de bitcoin.',
     priceTracker: 'Trackeador de precio',
     priceDescription: 'Precio de Bitcoin en directo e historial desde 2010.',
     earthDescription: 'Explora Bitcoin como una parte de la superficie terrestre.',
@@ -72,18 +72,18 @@ export const es: Dict = {
     reasons: [
       {
         title: 'Privacidad total',
-        body: 'OBT Stacks no necesita semillas ni llaves. Las cantidades de bitcoin se introducen a mano y nunca salen de tu teléfono.',
+        body: 'OBT Stacks no necesita semillas ni llaves. Las cantidades de bitcoin se introducen a mano y nunca salen de tu móvil.',
       },
       {
-        title: 'Rápido y ligero',
+        title: 'Rápida y ligera',
         body: 'OBT Stacks no se conecta a ningún nodo: arranca al instante y casi no gasta batería.',
       },
     ],
   },
 
   themes: {
-    heading: 'Holdea con estilo',
-    sub: 'Cuatro temas que se adaptan solos al modo de tu sistema.',
+    heading: 'Hodlea con estilo',
+    sub: 'Cuatro temas que siguen automáticamente el modo claro u oscuro de tu móvil.',
     regionAria: 'Temas de la app',
     showAria: 'Mostrar la captura de {label}',
     altPrefix: 'OBT Stacks — ',
@@ -92,27 +92,27 @@ export const es: Dict = {
   },
 
   prices: {
-    heading: 'Precios pasados y futuros',
-    sub: 'Analiza tendencias históricas y proyecta el valor futuro.',
+    heading: 'Valor histórico y proyecciones',
+    sub: 'Comprueba cómo rindió tu stack en años anteriores y proyecta su valor futuro.',
     cards: [
       { title: 'Seguimiento de precios históricos', body: 'Analiza datos de precios históricos de Bitcoin.' },
-      { title: 'Herramientas de proyección futura', body: 'Simula el valor basado en precios objetivo.' },
+      { title: 'Herramientas de proyección futura', body: 'Simula cuánto valdría según distintos precios objetivo.' },
     ],
   },
 
   privacy: {
     heading: 'Privacidad total',
-    sub: 'Tus datos se quedan en tu teléfono.',
+    sub: 'Tus datos se quedan en tu móvil.',
     cards: [
-      { title: 'Sin cuentas', body: 'Sin registros. Instala la app y empieza a controlar tus stacks.' },
+      { title: 'Sin cuentas', body: 'Sin registros. Instala la app y empieza a trackear tus stacks.' },
       { title: 'Sin rastreo', body: 'Cero analíticas, cero anuncios, cero fingerprinting.' },
-      { title: 'Solo en tu dispositivo', body: 'Tus stacks no salen del teléfono. No se sube nada a ningún sitio.' },
+      { title: 'Solo en tu dispositivo', body: 'Tus stacks no salen de tu móvil. No se sube nada a ningún sitio.' },
       { title: 'Código abierto', body: 'Licencia MIT. No confíes, verifica.' },
     ],
   },
 
   kao: {
-    body: 'A partir de septiembre de 2026, Google exigirá a todos los desarrolladores de Android que se registren y verifiquen su identidad, incluso para apps instaladas fuera de Play Store. Eso amenaza a las apps de código abierto como esta.',
+    body: 'Google exigirá a todos los desarrolladores de Android que se registren y verifiquen su identidad, incluso para apps instaladas fuera de Play Store. Eso amenaza a las apps de código abierto como esta.',
     linkText: 'Más información en keepandroidopen.org',
   },
 
@@ -123,7 +123,7 @@ export const es: Dict = {
     about: 'Acerca de',
     privacy: 'Política de privacidad',
     github: 'GitHub',
-    reportBug: 'Reportar un error',
+    reportBug: 'Informar de un error',
   },
 
   projectAbout: {
@@ -134,12 +134,12 @@ export const es: Dict = {
     fx: "Conversión de divisas",
     ecb: "Tipos de cambio de referencia del Banco Central Europeo",
     earthSources: "Cálculo y fuentes del mapa en el panel de información de la herramienta",
-    halvingSources: "Los precios históricos y conversiones de moneda de arriba, contados desde el día de cada halving (bloques {blocks})",
+    halvingSources: "Los precios históricos y conversiones de moneda de arriba, calculados a partir del día de cada halving (bloques {blocks})",
     contributeHeading: "Código abierto. Tus aportaciones son bienvenidas.",
     contributeIntro: "Lee el código, propón una herramienta, informa de un error o ayuda con las traducciones.",
     repositories: "El {website} y la {app} tienen repositorios separados.",
     issues: "Participa en las {websiteIssues} o las {appIssues}.",
-    license: "El código de las aplicaciones está disponible bajo la licencia MIT ({websiteLicense}, {appLicense}).",
+    license: "El código fuente está disponible bajo la licencia MIT ({websiteLicense}, {appLicense}).",
     credits: "Los datos, mapas, fuentes tipográficas y medios de terceros conservan sus propias licencias y créditos.",
     website: "sitio web",
     app: "app de Android",
@@ -153,7 +153,7 @@ export const es: Dict = {
   about: {
     h1: 'Acerca de',
     dataSourcesHeader: 'Fuentes de datos de la app de Android',
-    note: 'La app no tiene ninguna asociación con estos proveedores.',
+    note: 'La app no está afiliada a ninguno de estos proveedores.',
     licenses: 'Licencia MIT en GitHub',
     madeBy: 'Por Max Hodler',
     forGrandma: 'Para mi abuela 🌼',
@@ -181,7 +181,7 @@ export const es: Dict = {
           'La siguiente información se almacena localmente en el almacenamiento privado de la app y no se transmite a ningún servidor operado por el desarrollador:',
         ],
         list: [
-          'Los nombres de stacks y los importes de saldo en Bitcoin que introduces.',
+          'Los nombres de tus stacks y las cantidades de bitcoin que introduces.',
           'Las preferencias de la aplicación y los ajustes de visualización.',
           'La configuración opcional de desbloqueo por PIN o biometría, guardada en el Android Keystore.',
         ],
@@ -196,7 +196,7 @@ export const es: Dict = {
         ],
         list: [
           'Kraken — datos de precio de BTC en tiempo real (WebSocket).',
-          'mempool.space — altura de bloque, comisiones medianas y estimaciones de bloque.',
+          'mempool.space — altura de bloque, la mediana de las comisiones y estimaciones de bloque.',
           'Coin Metrics — hashrate histórico de la red.',
           'Banco Central Europeo — tipos de cambio fiat de referencia diarios.',
         ],
@@ -209,7 +209,7 @@ export const es: Dict = {
         paras: ['La app no recopila, transmite ni almacena ninguno de los siguientes datos:'],
         list: [
           'Cuentas de usuario, credenciales de inicio de sesión o direcciones de correo electrónico.',
-          'Datos de analítica o de uso del producto (p. ej., Firebase Analytics, Sentry, Mixpanel).',
+          'Datos de analítica o de uso (p. ej., Firebase Analytics, Sentry, Mixpanel).',
           'Identificadores publicitarios o SDK de publicidad.',
           'Informes de fallos fuera del dispositivo.',
         ],
@@ -246,7 +246,7 @@ export const es: Dict = {
       },
       {
         heading: '9. Contacto',
-        contactBefore: 'Las preguntas sobre esta política pueden enviarse como una incidencia en el repositorio del proyecto:',
+        contactBefore: 'Si tienes dudas sobre esta política, puedes abrir una incidencia en el repositorio del proyecto:',
         contactAfter: '.',
       },
     ],
