@@ -5,21 +5,10 @@ export interface ChartScene {
   viewport: ChartViewport;
   scale: ChartScale;
   rangeKey: string;
-  seriesKey: string;
 }
 
-// A wider daily/hourly series cannot replace a fine intraday curve while the
-// camera is still close up. Keep its samples through the overlapping period,
-// adding incoming history outside it, then adopt the target when zoom settles.
-function zoomOutPoints(outgoing: HistoryPoint[], incoming: HistoryPoint[]) {
-  const start = outgoing[0].time;
-  const end = outgoing.at(-1)!.time;
-  return [
-    ...incoming.filter(point => point.time < start),
-    ...outgoing,
-    ...incoming.filter(point => point.time > end),
-  ];
-}
+/** How far a zoom has come. `id` stays the same object until the next one. */
+export interface ChartZoom { id: object; progress: number }
 
 // Flutter's Curves.easeInOutCubic and Curves.easeInOut, respectively.
 function bezier(progress: number, x1: number, y1: number, x2: number, y2: number) {
@@ -40,7 +29,7 @@ const REVEAL_MS = 1100;
 export class ChartMotion {
   private target?: ChartScene;
   private scene?: ChartScene;
-  private zoom?: { start: number; from: ChartViewport; points: HistoryPoint[]; seriesKey: string; hold: boolean };
+  private zoom?: { start: number; from: ChartViewport; progress: number };
   private fade?: { start: number; from: number; out: boolean };
   private reveal?: { start: number };
   opacity = 1;
@@ -49,6 +38,15 @@ export class ChartMotion {
 
   /** Geometry or line drawing is in motion, so inspected positions are not settled. */
   get animating() { return Boolean(this.zoom || this.fade || this.reveal); }
+
+  get fadingOut() { return Boolean(this.fade?.out); }
+
+  get zooming(): ChartZoom | undefined {
+    return this.zoom && !this.fade ? { id: this.zoom.from, progress: this.zoom.progress } : undefined;
+  }
+
+  /** Where the displayed scene is heading, or the scene itself once there. */
+  get destination() { return this.zooming ? this.target : this.scene; }
 
   update(target: ChartScene, now: number, immediate = false) {
     this.sample(now);
@@ -61,15 +59,7 @@ export class ChartMotion {
       this.zoom = undefined;
       this.fade = { start: now, from: this.opacity, out: this.scene.scale !== target.scale };
     } else if (previous?.rangeKey !== target.rangeKey && !this.fade) {
-      const from = this.scene.viewport;
-      const zoomingIn = target.viewport.end - target.viewport.start < from.end - from.start;
-      const changingSeries = this.scene.seriesKey !== target.seriesKey;
-      this.zoom = {
-        start: now, from,
-        points: !zoomingIn && changingSeries ? zoomOutPoints(this.scene.points, target.points) : this.scene.points,
-        seriesKey: this.scene.seriesKey,
-        hold: zoomingIn || changingSeries,
-      };
+      this.zoom = { start: now, from: this.scene.viewport, progress: 0 };
     }
     this.sample(now);
   }
@@ -120,13 +110,11 @@ export class ChartMotion {
     } else if (this.zoom) {
       const progress = Math.min(1, (now - this.zoom.start) / 450);
       if (progress >= 1) { this.settle(); return this.scene; }
-      const t = bezier(progress, .645, .045, .355, 1);
+      const t = this.zoom.progress = bezier(progress, .645, .045, .355, 1);
       const from = this.zoom.from;
       const to = this.target.viewport;
       this.scene = {
         ...this.target,
-        points: this.zoom.hold ? this.zoom.points : this.target.points,
-        seriesKey: this.zoom.hold ? this.zoom.seriesKey : this.target.seriesKey,
         viewport: {
           start: from.start + (to.start - from.start) * t,
           end: from.end + (to.end - from.end) * t,

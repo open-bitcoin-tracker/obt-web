@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { LineSimplifier, linePoints } from '../src/lib/bitcoin-chart-line.ts';
+import { blendLines, LineMorph, LineSimplifier, linePoints, visibleLine } from '../src/lib/bitcoin-chart-line.ts';
+import type { ChartScene } from '../src/lib/bitcoin-chart-motion.ts';
 import { withDailyLeadIn } from '../src/lib/bitcoin-range.ts';
 import { labelRect, placeStartLabel } from '../src/lib/bitcoin-chart-labels.ts';
 import { chartPositions, chartViewport, DAY_MS, leadInDuration, lineExtent, parseHistory, PRICE_CHART_INSET, type HistoryPoint } from '../src/lib/bitcoin-chart.ts';
@@ -35,7 +36,7 @@ test('every long range is equally detailed', () => {
 
 test('the line passes through every pinned point and keeps a neighbour past each end', () => {
   const points = Array.from({ length: 20 }, (_, time) => ({ time, price: time + 1 }));
-  assert.deepEqual(linePoints(points, [0, 4, 8, 12, 16, 19], [9, 12], 8, 12).map(({ time }) => time), [4, 8, 9, 12, 16]);
+  assert.deepEqual(visibleLine(linePoints(points, [0, 4, 8, 12, 16, 19], [9, 12]), 8, 12).map(({ time }) => time), [4, 8, 9, 12, 16]);
 });
 
 test('with earlier prices the line reaches the left edge inside the plot for every range length', () => {
@@ -52,7 +53,7 @@ test('with earlier prices the line reaches the left edge inside the plot for eve
         const lead = leadInDuration(range.at(-1)!.time - start, width, PRICE_CHART_INSET);
         const viewport = chartViewport(range, scale, { height, topRoom: 32, bottomRoom: 24, leadIn: lineExtent(history, start - lead, start, scale) });
         const kept = new LineSimplifier().indicesFor(history, scale, range.at(-1)!.time - start, width - 38);
-        const line = at(linePoints(history, kept, [], start - lead, range.at(-1)!.time), viewport, scale);
+        const line = at(visibleLine(linePoints(history, kept, []), start - lead, range.at(-1)!.time), viewport, scale);
         const shown = line.filter(({ x }) => x >= 0 && x <= PRICE_CHART_INSET.left);
         if (line[0].x > 1e-6 || shown.some(({ y }) => y < 0 || y > height)) gaps.push(`${scale} ${days}d, ${ago}d ago`);
       }
@@ -90,4 +91,60 @@ test('a month is preceded by the last daily closes, unless days are missing', ()
   ]);
   assert.equal(withDailyLeadIn(candles, daily.slice(0, 5)), candles);
   assert.equal(withDailyLeadIn(candles, []), candles);
+});
+
+// A chart at rest on a line.
+const at = (points: HistoryPoint[], scale: ChartScene['scale'] = 'linear') => ({
+  fadingOut: false, zooming: undefined,
+  destination: { points, scale, rangeKey: 'all', viewport: chartViewport(points, scale) },
+});
+
+for (const scale of ['linear', 'logarithmic'] as const) {
+  test(`a zoom glides from one line to the next without shaking (${scale})`, () => {
+    const line = (days: number) => linePoints(history, new LineSimplifier().indicesFor(history, scale, days * DAY_MS, 337), []);
+    const value = (price: number) => scale === 'logarithmic' ? Math.log10(price) : price;
+    const from = line(2190);
+    const to = line(5900);
+    const morph = new LineMorph();
+    assert.equal(morph.next(at(from, scale), ({ points }) => points), from);
+    const id = {};
+    const target = at(to, scale).destination;
+    let settled = 0;
+    const frames = Array.from({ length: 28 }, (_, i) => morph.next({ fadingOut: false, destination: target, zooming: { id, progress: i / 28 } }, ({ points }) => { settled++; return points; }));
+    // The line it ends on is worked out once, not on every frame.
+    assert.equal(settled, 1);
+    const same = (a: HistoryPoint, b: HistoryPoint) => Math.abs(value(a.price) - value(b.price)) < 1e-6 * Math.abs(value(b.price)) + 1e-9;
+    // The first frame still has the old line's shape, and every frame the same points.
+    const first = new Map(frames[0].map(point => [point.time, point]));
+    assert.ok(from.every(point => same(first.get(point.time)!, point)));
+    assert.ok(frames.every(frame => frame.length === frames[0].length));
+    // No point ever turns back.
+    for (let i = 0; i < frames[0].length; i++) {
+      const steps = frames.slice(1).map((frame, f) => value(frame[i].price) - value(frames[f][i].price));
+      const slack = 1e-9 * (1 + Math.abs(value(frames[0][i].price)));
+      assert.ok(steps.every(step => step >= -slack) || steps.every(step => step <= slack), `point ${i}`);
+    }
+    assert.equal(morph.next(at(to, scale), ({ points }) => points), to);
+  });
+}
+
+test('an interrupted zoom continues from the line as it stands', () => {
+  const a = [{ time: 0, price: 10 }, { time: 10, price: 10 }];
+  const b = [{ time: 0, price: 20 }, { time: 10, price: 20 }];
+  const morph = new LineMorph();
+  const settle = ({ points }: ChartScene) => points;
+  morph.next(at(a), settle);
+  const middle = morph.next({ ...at(b), zooming: { id: {}, progress: .5 } }, settle);
+  assert.deepEqual(middle.map(({ price }) => price), [15, 15]);
+  assert.deepEqual(morph.next({ ...at(a), zooming: { id: {}, progress: 0 } }, settle), middle);
+  // Changing the scale mid-zoom fades out the line as it stands.
+  assert.deepEqual(morph.next({ ...at(b), fadingOut: true }, settle), middle);
+});
+
+test('a blend follows the only line there is where the other has no prices', () => {
+  const daily = [{ time: 0, price: 1 }, { time: 10, price: 11 }, { time: 20, price: 21 }];
+  const candles = [{ time: 12, price: 30 }, { time: 20, price: 40 }];
+  assert.deepEqual(blendLines(candles, daily, 'linear', .5), [
+    { time: 0, price: 1 }, { time: 10, price: 11 }, { time: 12, price: 21.5 }, { time: 20, price: 30.5 },
+  ]);
 });

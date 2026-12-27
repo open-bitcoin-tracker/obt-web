@@ -1,6 +1,6 @@
 import { DAY_MS, PRICE_CHART_BOTTOM_ROOM, PRICE_CHART_INSET, PRICE_CHART_TOP_ROOM, chartPaths, chartPositions, extremeIndices, leadInDuration, lineExtent, liveViewport, mergeHistory, nearestHistoryIndex, parseHistory, type ChartScale, type ChartViewport, type HistoryPoint } from '../lib/bitcoin-chart';
 import { ChartMotion, type ChartScene } from '../lib/bitcoin-chart-motion';
-import { LineSimplifier, linePoints } from '../lib/bitcoin-chart-line';
+import { LineMorph, LineSimplifier, linePoints, visibleLine } from '../lib/bitcoin-chart-line';
 import { LABEL_GAP, labelRect, placeStartLabel, type LabelBounds, type LabelSide } from '../lib/bitcoin-chart-labels';
 import { createPriceChangeFormatter } from '../lib/bitcoin-price-change';
 import type { TrackerCopy } from '../i18n/tracker';
@@ -108,6 +108,7 @@ function startTracker(root: HTMLElement) {
   // A month's candles with the daily closes before them, kept while both sources stay the same.
   let month: { candles: HistoryPoint[]; daily: HistoryPoint[]; points: HistoryPoint[] } | undefined;
   const simplifier = new LineSimplifier();
+  const morph = new LineMorph();
   const motion = new ChartMotion();
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const priceTabTitle = createPriceTabTitle(root);
@@ -125,24 +126,30 @@ function startTracker(root: HTMLElement) {
     return month.points;
   }
 
-  // Long ranges draw about one price every two pixels, but always those that carry a dot.
+  // Long ranges leave prices out, but never those that carry a dot. A zoom glides to the line it ends on.
   function paintLine() {
     if (!painted) return;
     const { scene, width, height } = painted;
-    const { start, end } = scene.viewport;
     const plotWidth = width - PRICE_CHART_INSET.left - PRICE_CHART_INSET.right;
-    const pinned: number[] = [];
     paintedSelection = selectionIndex();
-    // The plotted range is the tail of the settled curve.
-    const offset = scene.points.length - plottedPoints.length;
-    if (curveSettled() && scene.points[offset] === plottedPoints[0]) {
-      const extremes = highLow ? extremeIndices(plottedPoints) : undefined;
-      pinned.push(offset);
-      if (extremes) pinned.push(offset + extremes.high, offset + extremes.low);
-      if (paintedSelection >= 0) pinned.push(offset + paintedSelection);
-    }
-    const kept = simplifier.indicesFor(scene.points, scene.scale, end - start, plotWidth);
-    const drawn = linePoints(scene.points, kept, pinned, start - leadInDuration(end - start, width, PRICE_CHART_INSET), end);
+    const visible = (points: HistoryPoint[], { start, end }: ChartViewport) =>
+      visibleLine(points, start - leadInDuration(end - start, width, PRICE_CHART_INSET), end);
+    const moving = morph.next(motion, ({ points, viewport, scale }) => {
+      const pinned: number[] = [];
+      // The plotted range is the tail of the curve.
+      const offset = points.length - plottedPoints.length;
+      if (plottedPoints.length && points[offset] === plottedPoints[0]) {
+        const extremes = highLow ? extremeIndices(plottedPoints) : undefined;
+        pinned.push(offset);
+        if (extremes) pinned.push(offset + extremes.high, offset + extremes.low);
+        if (paintedSelection >= 0) pinned.push(offset + paintedSelection);
+      }
+      const kept = simplifier.indicesFor(points, scale, viewport.end - viewport.start, plotWidth);
+      // Only what a range shows at rest takes part in a zoom; the rest was never on screen.
+      return visible(linePoints(points, kept, pinned), viewport);
+    });
+    // While zooming in, the rest can lie millions of pixels away.
+    const drawn = visible(moving, scene.viewport);
     line.setAttribute('d', chartPaths(drawn, width, height, scene.scale, scene.viewport, PRICE_CHART_INSET).line);
   }
 
@@ -238,7 +245,7 @@ function startTracker(root: HTMLElement) {
         ? liveViewport(rangePoints, live, scale, liveFrame?.key === frameKey ? liveFrame.viewport : undefined, fit)
         : liveViewport(points, undefined, scale, undefined, fit);
       liveFrame = { key: frameKey, viewport };
-      motion.update({ points: renderPoints, viewport, scale, rangeKey: plottedRangeKey, seriesKey: window ? `candles:${window.interval}` : 'daily' }, now, reduceMotion.matches || document.hidden);
+      motion.update({ points: renderPoints, viewport, scale, rangeKey: plottedRangeKey }, now, reduceMotion.matches || document.hidden);
       paintMotion(now);
     }
     updatePriceDisplay();

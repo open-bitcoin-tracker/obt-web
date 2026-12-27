@@ -1,71 +1,57 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chartPaths, chartViewport } from '../src/lib/bitcoin-chart.ts';
-import { linePoints } from '../src/lib/bitcoin-chart-line.ts';
+import { visibleLine } from '../src/lib/bitcoin-chart-line.ts';
 import { ChartMotion, type ChartScene } from '../src/lib/bitcoin-chart-motion.ts';
 
 const points = [10, 20, 40, 100, 80].map((price, time) => ({ time: time * 1000, price }));
 function scene(rangeKey = 'all', subset = points, scale: ChartScene['scale'] = 'logarithmic'): ChartScene {
-  return { rangeKey, points, scale, seriesKey: 'daily', viewport: chartViewport(subset, scale) };
+  return { rangeKey, points, scale, viewport: chartViewport(subset, scale) };
 }
 
-test('1D to All preserves the intraday curve in the first zoom-out frame', () => {
-  const daily = [
-    { time: 0, price: 1 }, { time: 1000, price: 120 }, { time: 2000, price: 110 }, { time: 3000, price: 102 },
-  ];
-  const intraday = [
-    { time: 1500, price: 98 }, { time: 1800, price: 100 }, { time: 2200, price: 105 }, { time: 2600, price: 99 }, daily.at(-1)!,
-  ];
-  for (const scale of ['linear', 'logarithmic'] as const) {
-    const motion = new ChartMotion();
-    const from = { rangeKey: 'day:1', seriesKey: 'candles:15', points: intraday, scale, viewport: chartViewport(intraday, scale) };
-    const to = { rangeKey: 'all', seriesKey: 'daily', points: daily, scale, viewport: chartViewport(daily, scale) };
-    motion.update(from, 0);
-    motion.update(to, 10);
-    const first = motion.sample(10)!;
-    assert.deepEqual(first.viewport, from.viewport);
-    assert.deepEqual(first.points.filter(point => point.time >= from.viewport.start), intraday);
-    const original = chartPaths(intraday, 400, 200, scale).positions;
-    const projected = chartPaths(first.points, 400, 200, scale, first.viewport).positions.filter(point => point.x >= 0);
-    assert.deepEqual(projected, original);
-    assert.deepEqual(motion.sample(460), to);
-  }
-});
-
-test('zooming out between candle intervals preserves detail and sorted timestamps', () => {
-  const fine = points.slice(2);
-  const coarse = [points[0], { time: 2500, price: 200 }, points.at(-1)!];
+test('a zoom reports its progress and where it is heading, and shows only the target afterwards', () => {
   const motion = new ChartMotion();
-  motion.update({ ...scene('day', fine), points: fine, seriesKey: 'candles:15' }, 0);
-  const to = { ...scene('week', coarse), points: coarse, seriesKey: 'candles:60' };
-  motion.update(to, 10);
-  const frame = motion.sample(100)!;
-  assert.deepEqual(frame.points, [points[0], ...fine]);
-  assert.ok(frame.points.every((point, i) => i === 0 || point.time > frame.points[i - 1].time));
-  assert.deepEqual(motion.sample(460), to);
+  motion.update(scene(), 0, true);
+  assert.equal(motion.zooming, undefined);
+  assert.deepEqual(motion.destination, scene());
+  const target = scene('day', points.slice(3));
+  motion.update(target, 10);
+  const { id, progress } = motion.zooming!;
+  assert.equal(progress, 0);
+  assert.deepEqual(motion.sample(10)!.viewport, scene().viewport);
+  assert.equal(motion.destination, target);
+  motion.sample(235);
+  assert.equal(motion.zooming!.id, id);
+  const { start } = motion.sample(235)!.viewport;
+  assert.ok(start > 0 && start < target.viewport.start);
+  assert.ok(Math.abs(motion.zooming!.progress - start / target.viewport.start) < 1e-9);
+  assert.equal(motion.sample(460), target);
+  assert.equal(motion.zooming, undefined);
+  assert.equal(motion.destination, target);
 });
 
-test('range changes zoom the camera and retain the wider outgoing curve', () => {
+test('range changes zoom the camera over the incoming points', () => {
   const motion = new ChartMotion();
   motion.update(scene(), 0, true);
   const target = { ...scene('day', points.slice(3)), points: points.slice(3) };
   motion.update(target, 10);
   const halfway = motion.sample(235)!;
   assert.ok(halfway.viewport.start > 0 && halfway.viewport.start < 3000);
-  assert.equal(halfway.points, points);
+  assert.equal(halfway.points, target.points);
   assert.equal(motion.animating, true);
   assert.deepEqual(motion.sample(460), target);
   assert.equal(motion.animating, false);
 });
 
-test('rapid range changes start from the displayed viewport and expand using the incoming curve', () => {
+test('rapid range changes start from the displayed viewport and give each zoom its own id', () => {
   const motion = new ChartMotion();
   motion.update(scene(), 0);
   motion.update(scene('day', points.slice(3)), 10);
   const interrupted = motion.sample(160)!.viewport;
+  const first = motion.zooming!.id;
   motion.update(scene('month', points.slice(1)), 160);
   assert.deepEqual(motion.sample(160)!.viewport, interrupted);
-  assert.equal(motion.sample(160)!.points, points);
+  assert.notEqual(motion.zooming!.id, first);
   assert.deepEqual(motion.sample(610), scene('month', points.slice(1)));
 });
 
@@ -151,7 +137,7 @@ test('clearing presents the next curve with a fresh reveal; immediate updates sk
 
 test('camera projection preserves sample timestamps and clips with boundary neighbours', () => {
   const viewport = chartViewport(points.slice(2), 'linear');
-  const visible = linePoints(points, points.map((_, i) => i), [], viewport.start, viewport.end);
+  const visible = visibleLine(points, viewport.start, viewport.end);
   assert.deepEqual(visible, points.slice(1));
   const paths = chartPaths(visible, 400, 200, 'linear', viewport);
   assert.equal(paths.positions[1].x, 0);

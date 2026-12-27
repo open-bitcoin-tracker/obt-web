@@ -121,6 +121,7 @@ function harness(hidden = false, fullscreenEnabled = false, options: { locale?: 
     CurrencyRates: Rates,
     ChartMotion: class { finish() {} clear() {} },
     LineSimplifier: class {},
+    LineMorph: class {},
   };
   const globals = {
     document, window, navigator, Event,
