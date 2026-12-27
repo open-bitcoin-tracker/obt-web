@@ -46,7 +46,7 @@ function curveCrosses(positions: Point[], area: LabelRect): boolean {
  * Where the opening price reads: as close to its dot as the curve and the other labels leave room
  * for, trying first the side the curve leaves free just after it. Undefined when there is no room,
  * or when the start sits level with, or right next to, the labelled high or low, whose label already
- * reads about the same; the start then keeps only its dot.
+ * reads about the same; the start then shows neither price nor dot.
  */
 export function placeStartLabel({ positions, extremes, others, width, height, bounds }: {
   positions: Point[];

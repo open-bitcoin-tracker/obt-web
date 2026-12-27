@@ -118,6 +118,7 @@ function harness(hidden = false, fullscreenEnabled = false, options: { locale?: 
     isCurrency: (value: string) => ['USD', 'EUR', 'GBP', 'AUD', 'CAD', 'CHF', 'JPY'].includes(value),
     saveDisplayPreferences: (preferences: unknown) => savedPreferences.push(preferences),
     createPriceChangeFormatter: () => () => '',
+    createPercentFormatter: () => () => '',
     CurrencyRates: Rates,
     ChartMotion: class { finish() {} clear() {} },
     LineSimplifier: class {},

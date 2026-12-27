@@ -1,11 +1,11 @@
-import { DAY_MS, PRICE_CHART_BOTTOM_ROOM, PRICE_CHART_INSET, PRICE_CHART_TOP_ROOM, chartPaths, chartPositions, extremeIndices, leadInDuration, lineExtent, liveViewport, mergeHistory, nearestHistoryIndex, parseHistory, type ChartScale, type ChartViewport, type HistoryPoint } from '../lib/bitcoin-chart';
+import { DAY_MS, PRICE_CHART_BOTTOM_ROOM, PRICE_CHART_CLIP_LEFT, PRICE_CHART_INSET, PRICE_CHART_TOP_ROOM, chartPaths, chartPositions, extremeIndices, liveViewport, mergeHistory, nearestHistoryIndex, parseHistory, snapToExtreme, type ChartScale, type ChartViewport, type HistoryPoint } from '../lib/bitcoin-chart';
 import { ChartMotion, type ChartScene } from '../lib/bitcoin-chart-motion';
 import { LineMorph, LineSimplifier, linePoints, visibleLine } from '../lib/bitcoin-chart-line';
 import { LABEL_GAP, labelRect, placeStartLabel, type LabelBounds, type LabelSide } from '../lib/bitcoin-chart-labels';
-import { createPriceChangeFormatter } from '../lib/bitcoin-price-change';
+import { createPercentFormatter, createPriceChangeFormatter } from '../lib/bitcoin-price-change';
 import type { TrackerCopy } from '../i18n/tracker';
 import type { RangeCopy } from '../i18n/ranges';
-import { candleWindow, historyForRange, parseCandles, stepRange, withDailyLeadIn, type BitcoinRange } from '../lib/bitcoin-range';
+import { candleWindow, historyForRange, parseCandles, stepRange, type BitcoinRange } from '../lib/bitcoin-range';
 import { createRangePill } from './bitcoin-range-pill';
 import { createRangeMenu } from './bitcoin-range-menu';
 import { readRangePreferences, saveRangePreferences } from '../lib/bitcoin-range-preferences';
@@ -40,6 +40,7 @@ function startTracker(root: HTMLElement) {
   let rollDirection = 1;
   const display = readDisplayPreferences();
   let currency: Currency = display.currency;
+  const formatPercent = createPercentFormatter(locale);
   let formatPriceChange = createPriceChangeFormatter(locale, currency);
   const chart = root.querySelector<SVGSVGElement>('[data-chart]')!;
   const line = root.querySelector<SVGPathElement>('[data-chart-line]')!;
@@ -52,7 +53,9 @@ function startTracker(root: HTMLElement) {
   const plotClip = root.querySelector<SVGRectElement>('[data-chart-plot-clip]')!;
   const highLowToggle = root.querySelector<HTMLButtonElement>('[data-high-low-toggle]')!;
   const marker = root.querySelector<SVGGElement>('[data-chart-marker]')!;
+  const lineBefore = root.querySelector<SVGPathElement>('[data-chart-line-before]')!;
   const markerLine = root.querySelector<SVGLineElement>('[data-chart-marker-line]')!;
+  const latestDot = root.querySelector<SVGCircleElement>('[data-chart-latest-dot]')!;
   const markerPoint = root.querySelector<SVGGElement>('[data-chart-marker-point]')!;
   const markerWaves = root.querySelector<HTMLElement>('[data-chart-marker-waves]')!;
   const markerGradient = root.querySelector<SVGLinearGradientElement>('[data-chart-marker-gradient]')!;
@@ -105,8 +108,6 @@ function startTracker(root: HTMLElement) {
   // The settled or moving curve last painted, and the inspected point its line passes through.
   let painted: { scene: ChartScene; width: number; height: number } | undefined;
   let paintedSelection = -1;
-  // A month's candles with the daily closes before them, kept while both sources stay the same.
-  let month: { candles: HistoryPoint[]; daily: HistoryPoint[]; points: HistoryPoint[] } | undefined;
   const simplifier = new LineSimplifier();
   const morph = new LineMorph();
   const motion = new ChartMotion();
@@ -117,13 +118,7 @@ function startTracker(root: HTMLElement) {
   function clearLine() {
     painted = undefined;
     line.setAttribute('d', '');
-  }
-
-  function candlesFor(interval: number) {
-    const points = candles.get(interval)?.points ?? [];
-    if (selected.unit !== 'month' || !points.length) return points;
-    if (month?.candles !== points || month.daily !== history) month = { candles: points, daily: history, points: withDailyLeadIn(points, history) };
-    return month.points;
+    lineBefore.setAttribute('d', '');
   }
 
   // Long ranges leave prices out, but never those that carry a dot. A zoom glides to the line it ends on.
@@ -132,25 +127,27 @@ function startTracker(root: HTMLElement) {
     const { scene, width, height } = painted;
     const plotWidth = width - PRICE_CHART_INSET.left - PRICE_CHART_INSET.right;
     paintedSelection = selectionIndex();
-    const visible = (points: HistoryPoint[], { start, end }: ChartViewport) =>
-      visibleLine(points, start - leadInDuration(end - start, width, PRICE_CHART_INSET), end);
     const moving = morph.next(motion, ({ points, viewport, scale }) => {
-      const pinned: number[] = [];
+      const first = nearestHistoryIndex(points, viewport.start);
+      const pinned = [first];
       // The plotted range is the tail of the curve.
       const offset = points.length - plottedPoints.length;
       if (plottedPoints.length && points[offset] === plottedPoints[0]) {
         const extremes = highLow ? extremeIndices(plottedPoints) : undefined;
-        pinned.push(offset);
         if (extremes) pinned.push(offset + extremes.high, offset + extremes.low);
         if (paintedSelection >= 0) pinned.push(offset + paintedSelection);
       }
       const kept = simplifier.indicesFor(points, scale, viewport.end - viewport.start, plotWidth);
-      // Only what a range shows at rest takes part in a zoom; the rest was never on screen.
-      return visible(linePoints(points, kept, pinned), viewport);
+      // The line starts at the range's first price, never at the ones before it.
+      return linePoints(points, kept.filter(index => index > first), pinned);
     });
     // While zooming in, the rest can lie millions of pixels away.
-    const drawn = visible(moving, scene.viewport);
-    line.setAttribute('d', chartPaths(drawn, width, height, scene.scale, scene.viewport, PRICE_CHART_INSET).line);
+    const drawn = visibleLine(moving, scene.viewport.start, scene.viewport.end);
+    const path = (points: HistoryPoint[]) => chartPaths(points, width, height, scene.scale, scene.viewport, PRICE_CHART_INSET).line;
+    // The line is faded up to the inspected point, leaving the stretch its change describes. That point is pinned above.
+    const split = paintedSelection < 0 ? 0 : Math.max(drawn.indexOf(plottedPoints[paintedSelection]), 0);
+    lineBefore.setAttribute('d', split ? path(drawn.slice(0, split + 1)) : '');
+    line.setAttribute('d', path(drawn.slice(split)));
   }
 
   function rangeKey() {
@@ -163,7 +160,7 @@ function startTracker(root: HTMLElement) {
     const { width, height } = chart.getBoundingClientRect();
     if (!width || !height) return;
     chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    plotClip.setAttribute('width', String(Math.max(width - PRICE_CHART_INSET.right, 0)));
+    plotClip.setAttribute('width', String(Math.max(width - PRICE_CHART_INSET.right - PRICE_CHART_CLIP_LEFT, 0)));
     if (!motion.animating) plottedPositions = chartPositions(plottedPoints, width, height, scene.scale, scene.viewport, PRICE_CHART_INSET);
     painted = { scene, width, height };
     paintLine();
@@ -194,7 +191,7 @@ function startTracker(root: HTMLElement) {
   function draw() {
     paintFrame = 0;
     const window = candleWindow(selected);
-    const usdSource = window ? candlesFor(window.interval) : history;
+    const usdSource = window ? candles.get(window.interval)?.points ?? [] : history;
     const source = exchangeRates.convert(usdSource, currency) ?? [];
     const rate = exchangeRates.current(currency);
     const convertedLive = livePoint && rate ? { time: livePoint.time, price: livePoint.price * rate.rate } : undefined;
@@ -237,10 +234,7 @@ function startTracker(root: HTMLElement) {
       const live = points.at(-1) === convertedLive ? convertedLive : undefined;
       const { width, height } = chart.getBoundingClientRect();
       const frameKey = `${plottedRangeKey}|${currency}|${scale}|${window?.interval ?? 'daily'}|${rangePoints[0].time}|${rangePoints.at(-1)!.time}|${rangePoints.length}|${width}x${height}`;
-      // Room for the labels, and for the line before the range to reach the screen's edge.
-      const start = points[0].time;
-      const leadInStart = start - leadInDuration(points.at(-1)!.time - start, width, PRICE_CHART_INSET);
-      const fit = { height, topRoom: PRICE_CHART_TOP_ROOM, bottomRoom: PRICE_CHART_BOTTOM_ROOM, leadIn: lineExtent(source, leadInStart, start, scale) };
+      const fit = { height, topRoom: PRICE_CHART_TOP_ROOM, bottomRoom: PRICE_CHART_BOTTOM_ROOM };
       const viewport = live && rangePoints.length >= 2
         ? liveViewport(rangePoints, live, scale, liveFrame?.key === frameKey ? liveFrame.viewport : undefined, fit)
         : liveViewport(points, undefined, scale, undefined, fit);
@@ -270,6 +264,12 @@ function startTracker(root: HTMLElement) {
     if (value.textContent !== text) value.textContent = text;
   }
 
+  // The marker's dot takes the place of a labelled point's own.
+  let markedIndex = -1;
+  function hideMarkedDot() {
+    for (const mark of [startMark, extremeEls.high, extremeEls.low]) mark.dataset.marked = String(mark.dataset.index === String(markedIndex));
+  }
+
   function updateExtremes() {
     const { width, height } = curveSettled() && painted ? painted : { width: 0, height: 0 };
     const extremes = highLow && width ? extremeIndices(plottedPoints) : undefined;
@@ -284,16 +284,19 @@ function startTracker(root: HTMLElement) {
         const value = extremeEls[kind].querySelector<HTMLElement>('[data-chart-extreme-value]')!;
         setLabelText(value, historicMoney(plottedPoints[index].price));
         const rect = placeLabel(extremeEls[kind], value, plottedPositions[index], kind === 'high' ? 'above' : 'below', bounds);
-        // When the range opens at its high or low, the start label already gives that price.
+        // When the range opens at its high or low, the start already shows that price and dot.
         extremeEls[kind].dataset.covered = String(index === 0);
+        extremeEls[kind].dataset.index = String(index);
         if (index !== 0) others.push(rect);
       }
     }
     setLabelText(startValue, historicMoney(plottedPoints[0].price));
     const spot = placeStartLabel({ positions: plottedPositions, extremes, others, width: startValue.offsetWidth || 0, height: startValue.offsetHeight || 0, bounds });
-    // The dot always marks the start, even when its price finds no room.
+    // A start whose price finds no room shows no dot either.
     startMark.dataset.covered = String(!spot);
     placeLabel(startMark, startValue, plottedPositions[0], spot?.side ?? 'above', bounds, spot?.gap);
+    startMark.dataset.index = '0';
+    hideMarkedDot();
   }
 
   function selectionIndex() {
@@ -303,11 +306,19 @@ function startTracker(root: HTMLElement) {
     return nearestHistoryIndex(plottedPoints, start + selectionRatio * (end - start));
   }
 
-  function showMarker(position: { x: number; y: number }, inspecting: boolean) {
+  function showMarker(index: number, inspecting: boolean) {
+    const position = plottedPositions[index];
+    markedIndex = index;
+    hideMarkedDot();
     markerLine.setAttribute('x1', String(position.x));
     markerLine.setAttribute('x2', String(position.x));
     // At rest the dot alone marks the latest price; the guide line belongs to inspection.
     markerLine.setAttribute('visibility', inspecting ? 'inherit' : 'hidden');
+    // Meanwhile a small dot keeps the latest price marked.
+    const latest = plottedPositions.at(-1)!;
+    latestDot.setAttribute('cx', String(latest.x));
+    latestDot.setAttribute('cy', String(latest.y));
+    latestDot.setAttribute('visibility', inspecting ? 'inherit' : 'hidden');
     markerPoint.setAttribute('transform', `translate(${position.x} ${position.y})`);
     markerWaves.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
     // Reduced motion keeps the resting dot still; the waves only answer inspection.
@@ -315,28 +326,35 @@ function startTracker(root: HTMLElement) {
     marker.setAttribute('visibility', 'visible');
   }
 
+  function livePrice() {
+    const rate = exchangeRates.current(currency);
+    return livePoint && rate ? livePoint.price * rate.rate : undefined;
+  }
+
   function updatePriceDisplay() {
     const index = selectionIndex();
     const point = plottedPoints[index];
-    const position = plottedPositions[index];
     if (index !== paintedSelection) paintLine();
-    if (point && position) {
-      showMarker(position, true);
+    if (point && plottedPositions[index]) {
+      showMarker(index, true);
       setPriceText(historicMoney(point.price));
       showingLive = false;
       priceEl.removeAttribute('aria-label');
       const formatter = candleWindow(selected) ? dateTime : date;
-      priceChangeEl.textContent = `${formatter.format(point.time)}${candleWindow(selected) ? ' UTC' : ''}`;
+      const time = `${formatter.format(point.time)}${candleWindow(selected) ? ' UTC' : ''}`;
+      const now = livePrice();
+      // As in the app; without a live price, or with the same one, there is no change to show.
+      priceChangeEl.textContent = now === undefined || point.price <= 0 || now === point.price ? time
+        : `${time} · ${t.changeSince.replace('{change}', formatPercent((now / point.price - 1) * 100))}`;
       return;
     }
     // Without inspection, the dot rests on the latest point, the one the headline price belongs to.
-    if (curveSettled()) showMarker(plottedPositions.at(-1)!, false);
+    if (curveSettled()) showMarker(plottedPositions.length - 1, false);
     else {
       marker.setAttribute('visibility', 'hidden');
       markerWaves.hidden = true;
     }
-    const rate = exchangeRates.current(currency);
-    const live = livePoint && rate ? livePoint.price * rate.rate : undefined;
+    const live = livePrice();
     // Like the app, live ticks roll in the price's direction; the first price, a currency change,
     // and returning from chart inspection snap instead.
     const rolls = live !== undefined && lastLive !== undefined && lastLive.currency === currency && showingLive && !reduceMotion.matches;
@@ -346,7 +364,7 @@ function startTracker(root: HTMLElement) {
     const liveText = live !== undefined ? money.format(live) : '—';
     setPriceText(liveText, { direction: rollDirection, animate: rolls });
     priceSizer.style.setProperty('--price-live-chars', String([...liveText].length));
-    if (livePoint && rate) priceEl.removeAttribute('aria-label');
+    if (live !== undefined) priceEl.removeAttribute('aria-label');
     else priceEl.setAttribute('aria-label', t.unavailable);
     // All starts near zero, so its change would just repeat the current price.
     priceChangeEl.textContent = selected.unit === 'all' ? '' : formatPriceChange(plottedPoints);
@@ -378,7 +396,10 @@ function startTracker(root: HTMLElement) {
     const bounds = chart.getBoundingClientRect();
     if (!bounds.width) return;
     const plotWidth = Math.max(bounds.width - PRICE_CHART_INSET.left - PRICE_CHART_INSET.right, 1);
-    selectionRatio = Math.max(0, Math.min(1, (event.clientX - bounds.left - PRICE_CHART_INSET.left) / plotWidth));
+    const x = event.clientX - bounds.left;
+    const extremes = highLow ? extremeIndices(plottedPoints) : undefined;
+    const snapped = extremes && snapToExtreme(x, plottedPositions, extremes);
+    selectionRatio = Math.max(0, Math.min(1, ((snapped === undefined ? x : plottedPositions[snapped].x) - PRICE_CHART_INSET.left) / plotWidth));
     updatePriceDisplay();
   }
 

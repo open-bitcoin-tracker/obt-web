@@ -65,7 +65,7 @@ function page(stored: Map<string, string>, locale = 'en', blocked: 'read' | 'wri
   const root = new Control();
   root.dataset = {
     locale,
-    copy: JSON.stringify({ all: 'All', price: 'Bitcoin price', scale: 'Log', linearScale: 'Linear', history: 'Unavailable' }),
+    copy: JSON.stringify({ all: 'All', price: 'Bitcoin price', scale: 'Log', linearScale: 'Linear', history: 'Unavailable', changeSince: '{change} since' }),
     rangeCopy: JSON.stringify({ loading: 'Loading price history', unavailable: 'Price history unavailable', suffixes: { day: 'D', week: locale === 'es' ? 'S' : 'W', month: 'M', year: 'Y' } }),
     settingsCopy: JSON.stringify({ logarithmic: 'Logarithmic', linear: 'Linear', fxLoading: 'Loading exchange rates', fxUnavailable: 'Exchange rates unavailable', fxHistoryUnavailable: 'Exchange-rate history unavailable', high: 'High', low: 'Low' }),
     historyStart: String(Date.now() - 86_400_000),
@@ -345,7 +345,16 @@ test('the marker point follows pointer and keyboard inspection and rests on the 
   const point = p.root.querySelector('[data-chart-marker-point]');
   const waves = p.root.querySelector('[data-chart-marker-waves]');
   const line = p.root.querySelector('[data-chart-marker-line]');
+  const curve = p.root.querySelector('[data-chart-line]');
+  const faded = p.root.querySelector('[data-chart-line-before]');
+  const change = p.root.querySelector('[data-price-change]');
+  const whole = curve.attributes.d;
+  assert.equal(faded.attributes.d, '');
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Home' }));
+  // Nothing comes before the first price, so none of the line fades.
+  assert.equal(faded.attributes.d, '');
+  assert.equal(curve.attributes.d, whole);
+  assert.match(change.textContent, / · \+.+% since$/);
   assert.equal(marker.attributes.visibility, 'visible');
   assert.equal(waves.hidden, false);
   assert.match(point.attributes.transform, /^translate\(14 /);
@@ -353,8 +362,12 @@ test('the marker point follows pointer and keyboard inspection and rests on the 
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'End' }));
   assert.match(point.attributes.transform, /^translate\(76 /);
   assert.match(waves.style.transform, /^translate3d\(76px, /);
+  // The line fades up to the inspected price.
+  assert.equal(faded.attributes.d, whole);
   chart.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
   const resting = () => {
+    assert.equal(faded.attributes.d, '');
+    assert.equal(curve.attributes.d, whole);
     assert.equal(marker.attributes.visibility, 'visible');
     assert.match(point.attributes.transform, /^translate\(76 /);
     assert.equal(line.attributes.visibility, 'hidden');

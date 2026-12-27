@@ -42,13 +42,7 @@ export interface ChartFit {
   height: number;
   topRoom: number;
   bottomRoom: number;
-  /** The heights reached by the line before the range starts; they only have to stay inside the plot. */
-  leadIn?: { low: number; high: number };
 }
-
-// Pixels kept between the plot's top and bottom and the line left of the range's start,
-// which would otherwise leave the plot before the screen's edge.
-const LEAD_IN_ROOM = 3;
 
 // Like the app, a range keeps 5% vertical padding, or more where a fit asks for it.
 // SVG keeps the line sharp at every viewport size without a chart library.
@@ -66,44 +60,13 @@ export function chartViewport(points: HistoryPoint[], scale: ChartScale, fit?: C
   if (fit && fit.height > (fit.topRoom + fit.bottomRoom) * 2) {
     // What 5% of the range comes to in pixels, with as much on either side.
     const least = fit.height * 0.05 / 1.1;
-    const highs = [{ value: low + range, room: Math.max(least, fit.topRoom) }];
-    const lows = [{ value: low, room: Math.max(least, fit.bottomRoom) }];
-    if (fit.leadIn) {
-      highs.push({ value: fit.leadIn.high, room: LEAD_IN_ROOM });
-      lows.push({ value: fit.leadIn.low, room: LEAD_IN_ROOM });
-    }
-    // Each high and low must keep its pixels free; whichever pair needs the most value
-    // per pixel sets the fit, and the others then have room to spare.
-    let most = 0;
-    for (const above of highs) {
-      for (const below of lows) {
-        const valuePerPixel = (above.value - below.value) / (fit.height - above.room - below.room);
-        if (valuePerPixel <= most) continue;
-        most = valuePerPixel;
-        bottom = below.value - below.room * valuePerPixel;
-        top = above.value + above.room * valuePerPixel;
-      }
-    }
+    const above = Math.max(least, fit.topRoom);
+    const below = Math.max(least, fit.bottomRoom);
+    const valuePerPixel = range / (fit.height - above - below);
+    bottom = low - below * valuePerPixel;
+    top = low + range + above * valuePerPixel;
   }
   return { start: points[0].time, end: points.at(-1)!.time, bottom, top };
-}
-
-/** The lowest and highest the line gets between two times, both ends included even between two points. */
-export function lineExtent(points: HistoryPoint[], from: number, to: number, scale: ChartScale): { low: number; high: number } | undefined {
-  let low = Infinity;
-  let high = -Infinity;
-  for (let i = 0; i < points.length && points[i].time <= to; i++) {
-    const point = points[i];
-    const next = points[i + 1];
-    let value = scaledPrice(point.price, scale);
-    if (point.time < from) {
-      if (!next || next.time <= from) continue;
-      value += (scaledPrice(next.price, scale) - value) * (from - point.time) / (next.time - point.time);
-    }
-    low = Math.min(low, value);
-    high = Math.max(high, value);
-  }
-  return low <= high ? { low, high } : undefined;
 }
 
 // A live price must not rescale the curve on every tick. Frame the history, then let the live point
@@ -133,21 +96,27 @@ export function extremeIndices(points: HistoryPoint[]): { high: number; low: num
   return high === low ? undefined : { high, low };
 }
 
+/** How near the high or low, in pixels, a pointer lands on it. */
+const EXTREME_SNAP_DISTANCE = 12;
+
+/** The high or low closest to `x`, or undefined when neither is near enough to land on. */
+export function snapToExtreme(x: number, positions: { x: number }[], extremes: { high: number; low: number }): number | undefined {
+  const distance = (index: number) => Math.abs(positions[index].x - x);
+  const nearest = distance(extremes.low) < distance(extremes.high) ? extremes.low : extremes.high;
+  return distance(nearest) <= EXTREME_SNAP_DISTANCE ? nearest : undefined;
+}
+
 /** Horizontal room, in pixels, kept free on each side of the plotted range. */
 export interface ChartInset { left: number; right: number }
 
 // The price page keeps the range clear of both edges, so the start dot and the resting live dot show whole.
-// The line runs on through the left one when there are earlier prices.
 export const PRICE_CHART_INSET: ChartInset = { left: 14, right: 24 };
+/** Where the line is cut off on the left while it zooms: at the range's start, with room for its round end. */
+export const PRICE_CHART_CLIP_LEFT = PRICE_CHART_INSET.left - 1.5;
 /** Pixels kept over the highest price, so its label stays clear of the range's change above the plot. */
 export const PRICE_CHART_TOP_ROOM = 32;
 /** Pixels kept under the lowest price for its label. */
 export const PRICE_CHART_BOTTOM_ROOM = 24;
-
-/** How long before its start a range's line still shows, in the inset left of the plot. */
-export function leadInDuration(span: number, width: number, inset: ChartInset): number {
-  return span * inset.left / Math.max(width - inset.left - inset.right, 1);
-}
 
 export function chartPositions(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport, inset?: ChartInset) {
   if (points.length < 2) return [];

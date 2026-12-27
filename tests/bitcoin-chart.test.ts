@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartPaths, chartPositions, chartViewport, compactPositions, extremeIndices, lineExtent, liveViewport, nearestHistoryIndex } from '../src/lib/bitcoin-chart.ts';
+import { chartPaths, chartPositions, chartViewport, compactPositions, extremeIndices, liveViewport, nearestHistoryIndex, snapToExtreme } from '../src/lib/bitcoin-chart.ts';
 
 test('dense paths preserve each column’s extrema, timestamps and both endpoints', () => {
   const positions = Array.from({ length: 1000 }, (_, i) => ({ x: i / 100, y: Math.sin(i) * 100 }));
@@ -47,6 +47,17 @@ test('viewport calculations accept large histories without argument-spread limit
   assert.equal(viewport.top, 1 + 199_999 * 1.05);
 });
 
+test('a pointer lands on the high or low from nearby', () => {
+  const positions = [0, 40, 60, 200].map(x => ({ x }));
+  const extremes = { high: 1, low: 2 };
+  assert.equal(snapToExtreme(28, positions, extremes), 1);
+  assert.equal(snapToExtreme(27, positions, extremes), undefined);
+  // Between the two, the closer one wins.
+  assert.equal(snapToExtreme(49, positions, extremes), 1);
+  assert.equal(snapToExtreme(51, positions, extremes), 2);
+  assert.equal(snapToExtreme(200, positions, extremes), undefined);
+});
+
 test('extremes find the earliest high and low, and need a real range', () => {
   const at = (prices: number[]) => prices.map((price, time) => ({ time, price }));
   assert.deepEqual(extremeIndices(at([5, 9, 2, 9, 2, 7])), { high: 1, low: 2 });
@@ -71,20 +82,13 @@ test('live ticks keep the history frame and only grow it, with headroom, when th
   }
 });
 
-test('a fit keeps room for the labels and holds the line before the range inside the plot', () => {
+test('a fit keeps room for the labels', () => {
   const at = (points: [number, number][]) => points.map(([time, price]) => ({ time, price }));
   const range = at([[100, 100], [150, 200], [200, 150]]);
   const y = (price: number, { bottom, top }: { bottom: number; top: number }) => 400 - (price - bottom) / (top - bottom) * 400;
   const plain = chartViewport(range, 'linear', { height: 400, topRoom: 32, bottomRoom: 24 });
   assert.ok(Math.abs(y(200, plain) - 32) < 1e-9);
   assert.ok(Math.abs(y(100, plain) - 376) < 1e-9);
-  // Prices fell sharply into the range: the line before it must reach the edge without leaving the plot.
-  const leadIn = lineExtent(at([[80, 400], [100, 100]]), 90, 100, 'linear')!;
-  assert.deepEqual(leadIn, { low: 100, high: 250 });
-  const fitted = chartViewport(range, 'linear', { height: 400, topRoom: 32, bottomRoom: 24, leadIn });
-  assert.ok(Math.abs(y(250, fitted) - 3) < 1e-9);
-  assert.ok(y(200, fitted) >= 32 && y(100, fitted) <= 376 + 1e-9);
   // A plot too short for the labels keeps the plain padding.
   assert.deepEqual(chartViewport(range, 'linear', { height: 100, topRoom: 32, bottomRoom: 24 }), chartViewport(range, 'linear'));
-  assert.equal(lineExtent(range, 0, 50, 'linear'), undefined);
 });
