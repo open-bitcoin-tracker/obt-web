@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartPaths, chartPositions, chartViewport, compactPositions, curveYAt, extremeIndices, fillCornerFades, liveViewport, nearestHistoryIndex } from '../src/lib/bitcoin-chart.ts';
+import { chartPaths, chartPositions, chartViewport, compactPositions, extremeIndices, lineExtent, liveViewport, nearestHistoryIndex } from '../src/lib/bitcoin-chart.ts';
 
 test('dense paths preserve each column’s extrema, timestamps and both endpoints', () => {
   const positions = Array.from({ length: 1000 }, (_, i) => ({ x: i / 100, y: Math.sin(i) * 100 }));
@@ -71,14 +71,20 @@ test('live ticks keep the history frame and only grow it, with headroom, when th
   }
 });
 
-test('fill corner fades run from the corner to the diagonal between the curve at the edge and the bottom', () => {
-  const positions = [{ x: -10, y: 40 }, { x: 10, y: 60 }, { x: 50, y: 20 }, { x: 90, y: 100 }, { x: 110, y: 0 }];
-  assert.equal(curveYAt(positions, 10), 60);
-  assert.equal(curveYAt(positions, 30), 40);
-  const { left, right } = fillCornerFades(positions, 100, 100, { left: 10, right: 10 }, 40);
-  // The left curve sits 40px above the bottom, so the diagonal runs from (10, 60) to (50, 100).
-  assert.deepEqual({ x1: left.x1, y1: left.y1 }, { x1: 10, y1: 100 });
-  assert.ok(Math.abs(left.x2 - 30) < 1e-9 && Math.abs(left.y2 - 80) < 1e-9, JSON.stringify(left));
-  // The right curve touches the bottom, so there is no fill there to fade.
-  assert.deepEqual(right, { x1: 90, y1: 100, x2: 90, y2: 100 });
+test('a fit keeps room for the labels and holds the line before the range inside the plot', () => {
+  const at = (points: [number, number][]) => points.map(([time, price]) => ({ time, price }));
+  const range = at([[100, 100], [150, 200], [200, 150]]);
+  const y = (price: number, { bottom, top }: { bottom: number; top: number }) => 400 - (price - bottom) / (top - bottom) * 400;
+  const plain = chartViewport(range, 'linear', { height: 400, topRoom: 32, bottomRoom: 24 });
+  assert.ok(Math.abs(y(200, plain) - 32) < 1e-9);
+  assert.ok(Math.abs(y(100, plain) - 376) < 1e-9);
+  // Prices fell sharply into the range: the line before it must reach the edge without leaving the plot.
+  const leadIn = lineExtent(at([[80, 400], [100, 100]]), 90, 100, 'linear')!;
+  assert.deepEqual(leadIn, { low: 100, high: 250 });
+  const fitted = chartViewport(range, 'linear', { height: 400, topRoom: 32, bottomRoom: 24, leadIn });
+  assert.ok(Math.abs(y(250, fitted) - 3) < 1e-9);
+  assert.ok(y(200, fitted) >= 32 && y(100, fitted) <= 376 + 1e-9);
+  // A plot too short for the labels keeps the plain padding.
+  assert.deepEqual(chartViewport(range, 'linear', { height: 100, topRoom: 32, bottomRoom: 24 }), chartViewport(range, 'linear'));
+  assert.equal(lineExtent(range, 0, 50, 'linear'), undefined);
 });

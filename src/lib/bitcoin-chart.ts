@@ -34,27 +34,85 @@ export function mergeHistory(base: HistoryPoint[], recent: HistoryPoint[]): Hist
   return [...days.values()].sort((a, b) => a.time - b.time);
 }
 
-// The app defaults to log10, a straight 1.5px line, and 5% vertical padding.
-// SVG keeps those details sharp at every viewport size without a chart library.
-export function chartViewport(points: HistoryPoint[], scale: ChartScale): ChartViewport {
+/** A price's height on the chart, before it is fitted to the plot. */
+export const scaledPrice = (price: number, scale: ChartScale) => scale === 'logarithmic' ? Math.log10(price) : price;
+
+/** Pixels to keep free around the curve in a plot `height` pixels tall. */
+export interface ChartFit {
+  height: number;
+  topRoom: number;
+  bottomRoom: number;
+  /** The heights reached by the line before the range starts; they only have to stay inside the plot. */
+  leadIn?: { low: number; high: number };
+}
+
+// Pixels kept between the plot's top and bottom and the line left of the range's start,
+// which would otherwise leave the plot before the screen's edge.
+const LEAD_IN_ROOM = 3;
+
+// Like the app, a range keeps 5% vertical padding, or more where a fit asks for it.
+// SVG keeps the line sharp at every viewport size without a chart library.
+export function chartViewport(points: HistoryPoint[], scale: ChartScale, fit?: ChartFit): ChartViewport {
   let low = Infinity;
   let high = -Infinity;
   for (const point of points) {
-    const value = scale === 'logarithmic' ? Math.log10(point.price) : point.price;
+    const value = scaledPrice(point.price, scale);
     low = Math.min(low, value);
     high = Math.max(high, value);
   }
   const range = Math.max(high - low, 1e-6);
-  return { start: points[0].time, end: points.at(-1)!.time, bottom: low - range * 0.05, top: low + range * 1.05 };
+  let bottom = low - range * 0.05;
+  let top = low + range * 1.05;
+  if (fit && fit.height > (fit.topRoom + fit.bottomRoom) * 2) {
+    // What 5% of the range comes to in pixels, with as much on either side.
+    const least = fit.height * 0.05 / 1.1;
+    const highs = [{ value: low + range, room: Math.max(least, fit.topRoom) }];
+    const lows = [{ value: low, room: Math.max(least, fit.bottomRoom) }];
+    if (fit.leadIn) {
+      highs.push({ value: fit.leadIn.high, room: LEAD_IN_ROOM });
+      lows.push({ value: fit.leadIn.low, room: LEAD_IN_ROOM });
+    }
+    // Each high and low must keep its pixels free; whichever pair needs the most value
+    // per pixel sets the fit, and the others then have room to spare.
+    let most = 0;
+    for (const above of highs) {
+      for (const below of lows) {
+        const valuePerPixel = (above.value - below.value) / (fit.height - above.room - below.room);
+        if (valuePerPixel <= most) continue;
+        most = valuePerPixel;
+        bottom = below.value - below.room * valuePerPixel;
+        top = above.value + above.room * valuePerPixel;
+      }
+    }
+  }
+  return { start: points[0].time, end: points.at(-1)!.time, bottom, top };
+}
+
+/** The lowest and highest the line gets between two times, both ends included even between two points. */
+export function lineExtent(points: HistoryPoint[], from: number, to: number, scale: ChartScale): { low: number; high: number } | undefined {
+  let low = Infinity;
+  let high = -Infinity;
+  for (let i = 0; i < points.length && points[i].time <= to; i++) {
+    const point = points[i];
+    const next = points[i + 1];
+    let value = scaledPrice(point.price, scale);
+    if (point.time < from) {
+      if (!next || next.time <= from) continue;
+      value += (scaledPrice(next.price, scale) - value) * (from - point.time) / (next.time - point.time);
+    }
+    low = Math.min(low, value);
+    high = Math.max(high, value);
+  }
+  return low <= high ? { low, high } : undefined;
 }
 
 // A live price must not rescale the curve on every tick. Frame the history, then let the live point
 // sit inside that frame; only when it leaves the frame does the frame grow, with headroom past the
 // live price so the next ticks fit, and it never shrinks back while the same history is shown.
-export function liveViewport(history: HistoryPoint[], live: HistoryPoint | undefined, scale: ChartScale, previous?: ChartViewport): ChartViewport {
-  const base = chartViewport(history, scale);
+export function liveViewport(history: HistoryPoint[], live: HistoryPoint | undefined, scale: ChartScale, previous?: ChartViewport, fit?: ChartFit): ChartViewport {
+  const base = chartViewport(history, scale, fit);
   if (!live) return base;
-  const value = scale === 'logarithmic' ? Math.log10(live.price) : live.price;
+  const value = scaledPrice(live.price, scale);
   // `previous` is the frame last used for this same history; the caller drops it when the history changes.
   const frame = previous ?? base;
   const headroom = (base.top - base.bottom) * 0.2;
@@ -78,38 +136,17 @@ export function extremeIndices(points: HistoryPoint[]): { high: number; low: num
 /** Horizontal room, in pixels, kept free on each side of the plotted range. */
 export interface ChartInset { left: number; right: number }
 
-// The price page keeps the curve clear of both edges, so the start dot and the resting live dot show whole.
+// The price page keeps the range clear of both edges, so the start dot and the resting live dot show whole.
+// The line runs on through the left one when there are earlier prices.
 export const PRICE_CHART_INSET: ChartInset = { left: 14, right: 24 };
-/** How far, in pixels along the bottom, the price page's fill fades in from each plot edge. */
-export const PRICE_CHART_FILL_FADE = 72;
+/** Pixels kept over the highest price, so its label stays clear of the range's change above the plot. */
+export const PRICE_CHART_TOP_ROOM = 32;
+/** Pixels kept under the lowest price for its label. */
+export const PRICE_CHART_BOTTOM_ROOM = 24;
 
-export interface FadeVector { x1: number; y1: number; x2: number; y2: number }
-
-/** The curve's height at `x`, interpolated between positions in time order. */
-export function curveYAt(positions: { x: number; y: number }[], x: number): number | undefined {
-  if (!positions.length) return undefined;
-  if (x <= positions[0].x) return positions[0].y;
-  for (let i = 1; i < positions.length; i++) {
-    const b = positions[i];
-    if (b.x < x) continue;
-    const a = positions[i - 1];
-    return b.x === a.x ? b.y : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
-  }
-  return positions.at(-1)!.y;
-}
-
-// Soften the fill's bottom corners along a diagonal: each runs from the curve at the plot's edge
-// down to `fade` pixels inside it along the bottom. The fill stays whole right under the curve and
-// fades only towards the corner. Each vector runs from the corner (fully faded) to that diagonal (clear).
-export function fillCornerFades(positions: { x: number; y: number }[], width: number, height: number, inset: ChartInset, fade: number): { left: FadeVector; right: FadeVector } {
-  const corner = (edge: number, inward: number): FadeVector => {
-    const top = Math.min(curveYAt(positions, edge) ?? height, height);
-    const depth = height - top;
-    // Project the corner onto the line from the curve at the edge (edge, top) to (edge + inward * fade, height).
-    const t = depth * depth / Math.max(fade * fade + depth * depth, 1e-9);
-    return { x1: edge, y1: height, x2: edge + inward * fade * t, y2: top + depth * t };
-  };
-  return { left: corner(inset.left, 1), right: corner(width - inset.right, -1) };
+/** How long before its start a range's line still shows, in the inset left of the plot. */
+export function leadInDuration(span: number, width: number, inset: ChartInset): number {
+  return span * inset.left / Math.max(width - inset.left - inset.right, 1);
 }
 
 export function chartPositions(points: HistoryPoint[], width: number, height: number, scale: ChartScale = 'logarithmic', viewport?: ChartViewport, inset?: ChartInset) {
@@ -121,7 +158,7 @@ export function chartPositions(points: HistoryPoint[], width: number, height: nu
   const plotWidth = Math.max(width - left - (inset?.right ?? 0), 1);
   return points.map((point) => {
     const x = left + (point.time - start) / span * plotWidth;
-    const value = scale === 'logarithmic' ? Math.log10(point.price) : point.price;
+    const value = scaledPrice(point.price, scale);
     const y = height - (value - bottom) / extent * height;
     return { x, y };
   });
@@ -161,13 +198,6 @@ export function chartPaths(points: HistoryPoint[], width: number, height: number
   const coords = painted.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`);
   const line = `M${coords.join(' L')}`;
   return { line, area: `${line} L${positions.at(-1)!.x.toFixed(2)},${height} L${positions[0].x.toFixed(2)},${height} Z`, positions };
-}
-
-// Keep the two boundary neighbours so clipping never cuts a line segment short.
-export function visibleHistory(points: HistoryPoint[], viewport: ChartViewport): HistoryPoint[] {
-  const first = Math.max(0, nearestHistoryIndex(points, viewport.start) - 1);
-  const last = nearestHistoryIndex(points, viewport.end) + 2;
-  return points.slice(first, last);
 }
 
 // Select a real sample by time, regardless of the pointer's vertical position.

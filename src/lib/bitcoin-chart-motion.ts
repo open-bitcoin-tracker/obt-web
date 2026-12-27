@@ -35,9 +35,7 @@ function bezier(progress: number, x1: number, y1: number, x2: number, y2: number
   return coordinate((low + high) / 2, y1, y2);
 }
 
-// The line draws in first; the fill then slides down beneath it.
 const REVEAL_MS = 1100;
-const FILL_MS = 500;
 
 export class ChartMotion {
   private target?: ChartScene;
@@ -48,20 +46,16 @@ export class ChartMotion {
   opacity = 1;
   /** How much of a newly presented line is drawn, from left (0) to right (1). */
   revealed = 1;
-  /** How far the fill has slid down beneath a fully drawn line, from top (0) to bottom (1). */
-  filled = 1;
 
   /** Geometry or line drawing is in motion, so inspected positions are not settled. */
-  get animating() { return Boolean(this.zoom || this.fade || (this.reveal && this.revealed < 1)); }
-  /** Any motion still needs frames, including the fill sliding in under a settled line. */
-  get presenting() { return this.animating || Boolean(this.reveal); }
+  get animating() { return Boolean(this.zoom || this.fade || this.reveal); }
 
   update(target: ChartScene, now: number, immediate = false) {
     this.sample(now);
     const previous = this.target;
     this.target = target;
     // A curve appearing from nothing (page load, currency change) draws in from the left.
-    if (!this.scene && !immediate) { this.finish(); this.reveal = { start: now }; this.revealed = this.filled = 0; return; }
+    if (!this.scene && !immediate) { this.finish(); this.reveal = { start: now }; this.revealed = 0; return; }
     if (!this.scene || immediate) { this.finish(); return; }
     if (previous?.scale !== target.scale) {
       this.zoom = undefined;
@@ -83,7 +77,7 @@ export class ChartMotion {
   finish() {
     this.settle();
     this.reveal = undefined;
-    this.revealed = this.filled = 1;
+    this.revealed = 1;
   }
 
   // End a zoom or fade without cutting short a reveal that is still drawing in.
@@ -102,13 +96,10 @@ export class ChartMotion {
   sample(now: number): ChartScene | undefined {
     if (!this.target || !this.scene) return this.scene;
     if (this.reveal) {
-      const elapsed = now - this.reveal.start;
-      const line = Math.min(1, elapsed / REVEAL_MS);
-      const fill = Math.max(0, Math.min(1, (elapsed - REVEAL_MS) / FILL_MS));
+      const line = Math.min(1, (now - this.reveal.start) / REVEAL_MS);
       // A gentle ease-in-out keeps the pen moving at a readable pace across the whole history.
       this.revealed = bezier(line, .45, .05, .55, .95);
-      this.filled = bezier(fill, .42, 0, .58, 1);
-      if (fill >= 1) { this.reveal = undefined; this.revealed = this.filled = 1; }
+      if (line >= 1) this.reveal = undefined;
     }
     if (this.fade) {
       let elapsed = now - this.fade.start;

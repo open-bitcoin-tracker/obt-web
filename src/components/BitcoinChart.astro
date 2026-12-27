@@ -1,7 +1,7 @@
 ---
 import CurrencyPicker from './ui/CurrencyPicker.astro';
 import bundledHistory from '../../public/data/btc-history.csv?raw';
-import { parseHistory, chartPaths, fillCornerFades, PRICE_CHART_FILL_FADE, PRICE_CHART_INSET } from '../lib/bitcoin-chart';
+import { parseHistory, chartPaths, PRICE_CHART_INSET } from '../lib/bitcoin-chart';
 import { resolveLang } from '../i18n/utils';
 import { tracker } from '../i18n/tracker';
 import { ranges } from '../i18n/ranges';
@@ -19,7 +19,6 @@ const rangeLength = (unit: string, count: number) => new Intl.NumberFormat(lang,
 const settings = chartSettings[lang];
 const history = parseHistory(bundledHistory);
 const paths = chartPaths(history, 1200, 440, 'linear', undefined, PRICE_CHART_INSET);
-const fades = fillCornerFades(paths.positions, 1200, 440, PRICE_CHART_INSET, PRICE_CHART_FILL_FADE);
 const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(history.at(-1)!.time);
 ---
 
@@ -42,11 +41,6 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
       <svg class="price-chart" data-chart viewBox="0 0 1200 440" preserveAspectRatio="none" role="img" tabindex="0" aria-label={`${t.price} — ${t.linearScale}`} aria-describedby="chart-description">
         <desc id="chart-description" data-chart-description>{t.all}: 2010 — {lastDate}. {t.linearScale}.</desc>
         <defs>
-          <linearGradient id="price-fill" data-chart-fill-gradient gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440">
-            <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.18" />
-            <stop offset="60%" stop-color="var(--color-accent)" stop-opacity="0.12" />
-            <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0" />
-          </linearGradient>
           <linearGradient id="price-marker-fade" data-chart-marker-gradient gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440">
             <stop offset="0%" stop-color="var(--color-ink-muted)" stop-opacity="0" />
             <stop offset="15%" stop-color="var(--color-ink-muted)" />
@@ -54,32 +48,15 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
             <stop offset="100%" stop-color="var(--color-ink-muted)" stop-opacity="0" />
           </linearGradient>
           <clipPath id="price-reveal"><rect data-chart-reveal x="0" y="0" width="0" height="0" /></clipPath>
-          <linearGradient id="price-fill-curtain-edge" data-chart-fill-curtain gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="0">
-            <stop offset="0%" stop-color="#fff" />
-            <stop offset="100%" stop-color="#000" />
-          </linearGradient>
-          <clipPath id="price-plot"><rect data-chart-plot-clip x={PRICE_CHART_INSET.left} y="-100000" width={1200 - PRICE_CHART_INSET.left - PRICE_CHART_INSET.right} height="200000" /></clipPath>
-          {(['left', 'right'] as const).map((side) => (
-            <linearGradient id={`price-fill-corner-${side}`} data-chart-fill-corner={side} gradientUnits="userSpaceOnUse" {...fades[side]}>
-              <stop offset="0" stop-color="#000" />
-              <stop offset="1" stop-color="#000" stop-opacity="0" />
-            </linearGradient>
-          ))}
-          <mask id="price-fill-edges" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">
-            <rect data-chart-fill-edges-rect x="0" y="-440" width="1200" height="1320" fill="#fff" />
-            <rect data-chart-fill-edges-rect x="0" y="-440" width="1200" height="1320" fill="url(#price-fill-corner-left)" />
-            <rect data-chart-fill-edges-rect x="0" y="-440" width="1200" height="1320" fill="url(#price-fill-corner-right)" />
-          </mask>
-          <mask id="price-fill-curtain"><rect data-chart-fill-curtain-rect x="0" y="0" width="0" height="0" fill="url(#price-fill-curtain-edge)" /></mask>
+          <clipPath id="price-plot"><rect data-chart-plot-clip x="0" y="-100000" width={1200 - PRICE_CHART_INSET.right} height="200000" /></clipPath>
         </defs>
         <g clip-path="url(#price-plot)">
-          <g mask="url(#price-fill-edges)"><path data-chart-area d={paths.area} fill="url(#price-fill)" /></g>
-          <path data-chart-line d={paths.line} fill="none" stroke="var(--color-accent)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+          <path data-chart-line d={paths.line} fill="none" stroke="var(--color-accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
         </g>
         <g data-chart-marker visibility="hidden" pointer-events="none" aria-hidden="true">
           <line data-chart-marker-line stroke="url(#price-marker-fade)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
           <g data-chart-marker-point>
-            <circle data-chart-marker-dot r="5" fill="#fff" stroke="var(--color-accent)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+            <circle data-chart-marker-dot r="5" fill="#fff" stroke="var(--color-accent)" stroke-width="2" vector-effect="non-scaling-stroke" />
           </g>
         </g>
       </svg>
@@ -102,7 +79,7 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
   </div>
   <div class="chart-controls" data-chart-controls hidden>
     <div class="range-bar" data-range-bar role="group" aria-label={r.label}>
-      <div class="range-pill" data-range-pill aria-hidden="true" hidden><span class="range-change" data-range-change></span></div>
+      <div class="range-pill" data-range-pill aria-hidden="true" hidden></div>
       {rangeSlots.map(({ unit, initial }) => (
         <div class="range-slot" data-range-slot={unit}>
           <button type="button" class="range-step" data-range-step="1" aria-label={r.increase} tabindex="-1" aria-hidden="true">
@@ -309,15 +286,15 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
   .chart-plot:has(.price-chart:focus-visible)::after { content: ''; position: absolute; top: .75rem; left: var(--tracker-gutter, 1rem); width: 2.5rem; height: 3px; border-radius: var(--radius-pill); background: var(--color-emphasis-ink); pointer-events: none; }
   /* Animate small composited layers independently of the full history SVG. */
   /* With JavaScript, the server-rendered curve waits for the script so it can draw in instead of popping. */
-  .price-chart[data-chart-pending] :is([data-chart-line], [data-chart-area]) { visibility: hidden; }
+  .price-chart[data-chart-pending] [data-chart-line] { visibility: hidden; }
   /* Optional high/low labels: a dot on each extreme with its price just outside the curve. */
   .chart-extremes { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 250ms ease-out; }
   .chart-extremes[data-visible="true"] { opacity: 1; }
   .chart-extreme { position: absolute; top: 0; left: 0; }
   .chart-extreme-dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--color-accent-ink); }
   .chart-extreme-value { position: absolute; left: 0; color: var(--color-accent-ink); font-size: .8125rem; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
-  .chart-extreme[data-side="above"] .chart-extreme-value { bottom: 7px; }
-  .chart-extreme[data-side="below"] .chart-extreme-value { top: 7px; }
+  .chart-extreme[data-side="above"] .chart-extreme-value { bottom: var(--label-gap, 7px); }
+  .chart-extreme[data-side="below"] .chart-extreme-value { top: var(--label-gap, 7px); }
   .chart-extreme[data-covered="true"] .chart-extreme-value { visibility: hidden; }
   .chart-marker-waves { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
   .chart-marker-waves[hidden] { display: none; }
@@ -383,12 +360,6 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
   .currency-status { margin-top: .375rem; color: var(--color-ink-muted); font-size: .75rem; }
   .range-pill { position: absolute; left: 0; top: 0; border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-card); pointer-events: none; transition: transform 260ms cubic-bezier(.215, .61, .355, 1), width 260ms cubic-bezier(.215, .61, .355, 1), height 260ms cubic-bezier(.215, .61, .355, 1); }
   .range-pill[hidden] { display: none; }
-  /* The selected range's price change rides above its pill; it hides while the pill moves so it never names the wrong range. */
-  .price-change[data-resting="true"] { color: transparent; user-select: none; -webkit-user-select: none; }
-  .range-change { position: absolute; bottom: calc(100% + .5rem); left: 50%; transform: translateX(-50%); color: var(--color-ink-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; transition: opacity 180ms ease-out; }
-  /* The first slot sits at the bar's edge, so its change starts with the pill rather than spilling past it. */
-  .range-bar:has([data-range-slot="day"][data-selected="true"]) .range-change { left: 0; transform: none; }
-  .range-bar:is([data-dragging="true"], [data-moving="true"]) .range-change { opacity: 0; transition: none; }
   .range-menu { right: auto; width: min(14rem, 100%); max-height: min(60dvh, 32rem); }
   .range-menu .chart-menu-title { position: sticky; z-index: 1; top: -.5rem; margin: -.5rem -.5rem 0; padding: 1rem 1.25rem .5rem; font-size: 1rem; background: var(--menu-dropdown-bg); }
   .range-menu .currency-option { min-height: 44px; padding-block: .5rem; }

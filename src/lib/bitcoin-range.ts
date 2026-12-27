@@ -1,4 +1,4 @@
-import { DAY_MS, type HistoryPoint } from './bitcoin-chart';
+import { DAY_MS, type HistoryPoint } from './bitcoin-chart.ts';
 
 export const rangeSlots = [
   { unit: 'day', initial: 1, max: 7 },
@@ -30,6 +30,19 @@ export function historyForRange(points: HistoryPoint[], range: BitcoinRange): Hi
   const days = range.unit === 'year' ? range.count * 365 : range.count === 12 ? 365 : range.count * 30;
   const cutoff = points.at(-1)!.time - days * DAY_MS;
   return points.filter((point) => point.time >= cutoff);
+}
+
+// A month takes every candle Kraken sends, so the line before its start comes from the daily closes of
+// the last few days before it. Daily points are stamped at the day's start; each moves to its end, when it closed.
+export function withDailyLeadIn(candles: HistoryPoint[], daily: HistoryPoint[]): HistoryPoint[] {
+  if (!candles.length) return candles;
+  const first = candles[0].time;
+  const leadIn = daily
+    .filter(({ time }) => time + DAY_MS < first && time + DAY_MS >= first - 3 * DAY_MS)
+    .map(({ time, price }) => ({ time: time + DAY_MS, price }));
+  // Never bridge missing days with an invented line.
+  const joined = leadIn.every((point, i) => (leadIn[i + 1]?.time ?? first) - point.time <= DAY_MS);
+  return leadIn.length && joined ? [...leadIn, ...candles] : candles;
 }
 
 export function parseCandles(result: Record<string, unknown>): HistoryPoint[] {

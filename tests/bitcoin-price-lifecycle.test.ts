@@ -120,6 +120,7 @@ function harness(hidden = false, fullscreenEnabled = false, options: { locale?: 
     createPriceChangeFormatter: () => () => '',
     CurrencyRates: Rates,
     ChartMotion: class { finish() {} clear() {} },
+    LineSimplifier: class {},
   };
   const globals = {
     document, window, navigator, Event,

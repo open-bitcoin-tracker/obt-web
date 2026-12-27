@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartPaths, chartViewport, visibleHistory } from '../src/lib/bitcoin-chart.ts';
+import { chartPaths, chartViewport } from '../src/lib/bitcoin-chart.ts';
+import { linePoints } from '../src/lib/bitcoin-chart-line.ts';
 import { ChartMotion, type ChartScene } from '../src/lib/bitcoin-chart-motion.ts';
 
 const points = [10, 20, 40, 100, 80].map((price, time) => ({ time: time * 1000, price }));
@@ -116,7 +117,6 @@ test('a curve appearing from nothing draws in from the left without delaying zoo
   const motion = new ChartMotion();
   motion.update(scene(), 0);
   assert.equal(motion.revealed, 0);
-  assert.equal(motion.filled, 0);
   assert.equal(motion.animating, true);
   assert.deepEqual(motion.sample(0), scene());
   motion.sample(600);
@@ -127,16 +127,9 @@ test('a curve appearing from nothing draws in from the left without delaying zoo
   assert.deepEqual(motion.sample(1050), target);
   assert.ok(motion.revealed < 1);
   assert.equal(motion.animating, true);
-  // The fill waits for the line, then slides down while inspection is already allowed.
-  assert.equal(motion.filled, 0);
   motion.sample(1300);
   assert.equal(motion.revealed, 1);
   assert.equal(motion.animating, false);
-  assert.equal(motion.presenting, true);
-  assert.ok(motion.filled > 0 && motion.filled < 1);
-  motion.sample(1600);
-  assert.equal(motion.filled, 1);
-  assert.equal(motion.presenting, false);
 });
 
 test('clearing presents the next curve with a fresh reveal; immediate updates skip it', () => {
@@ -149,8 +142,7 @@ test('clearing presents the next curve with a fresh reveal; immediate updates sk
   assert.equal(motion.revealed, 0);
   motion.finish();
   assert.equal(motion.revealed, 1);
-  assert.equal(motion.filled, 1);
-  assert.equal(motion.presenting, false);
+  assert.equal(motion.animating, false);
   motion.clear();
   motion.update(scene(), 30, true);
   assert.equal(motion.revealed, 1);
@@ -159,7 +151,7 @@ test('clearing presents the next curve with a fresh reveal; immediate updates sk
 
 test('camera projection preserves sample timestamps and clips with boundary neighbours', () => {
   const viewport = chartViewport(points.slice(2), 'linear');
-  const visible = visibleHistory(points, viewport);
+  const visible = linePoints(points, points.map((_, i) => i), [], viewport.start, viewport.end);
   assert.deepEqual(visible, points.slice(1));
   const paths = chartPaths(visible, 400, 200, 'linear', viewport);
   assert.equal(paths.positions[1].x, 0);

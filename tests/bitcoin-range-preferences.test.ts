@@ -5,7 +5,7 @@ import { createContext, runInContext } from 'node:vm';
 import ts from 'typescript';
 import { tracker } from '../src/i18n/tracker.ts';
 
-const names = ['bitcoin-price', 'bitcoin-live-price', 'bitcoin-chart', 'bitcoin-chart-motion', 'bitcoin-price-change', 'bitcoin-range', 'bitcoin-range-preferences', 'bitcoin-range-pill', 'bitcoin-range-menu', 'bitcoin-currency', 'bitcoin-display-preferences', 'currency-picker', 'price-tab-title', 'chart-fullscreen-controls', 'rolling-number', 'price-currency-menu', 'kraken'];
+const names = ['bitcoin-price', 'bitcoin-live-price', 'bitcoin-chart', 'bitcoin-chart-motion', 'bitcoin-chart-line', 'bitcoin-chart-labels', 'bitcoin-price-change', 'bitcoin-range', 'bitcoin-range-preferences', 'bitcoin-range-pill', 'bitcoin-range-menu', 'bitcoin-currency', 'bitcoin-display-preferences', 'currency-picker', 'price-tab-title', 'chart-fullscreen-controls', 'rolling-number', 'price-currency-menu', 'kraken'];
 const scripts = Object.fromEntries(names.map(name => [name, ts.transpileModule(
   readFileSync(new URL(`../src/${['bitcoin-price', 'bitcoin-range-pill', 'bitcoin-range-menu'].includes(name) ? 'scripts' : 'lib'}/${name}.ts`, import.meta.url), 'utf8'),
   { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
@@ -167,7 +167,7 @@ function page(stored: Map<string, string>, locale = 'en', blocked: 'read' | 'wri
   });
   const modules = new Map<string, { exports: unknown }>();
   function load(name: string): unknown {
-    name = name.split('/').at(-1)!;
+    name = name.split('/').at(-1)!.replace(/\.ts$/, '');
     if (!modules.has(name)) {
       const module = { exports: {} };
       modules.set(name, module);
@@ -445,9 +445,6 @@ test('currency converts live and inspected prices and persists with scale across
   p.select('year');
   await p.ready();
   assert.match(p.root.querySelector('[data-price-change]').textContent, /^\+.*31.*\(\+62%\)/);
-  // The change shows over the range pill; the line under the price keeps it only for screen readers.
-  assert.equal(p.root.querySelector('[data-range-change]').textContent, p.root.querySelector('[data-price-change]').textContent);
-  assert.equal(p.root.querySelector('[data-price-change]').dataset.resting, 'true');
   p.select('all');
   await p.ready();
   const chart = p.root.querySelector('[data-chart]');
