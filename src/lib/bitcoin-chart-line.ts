@@ -1,7 +1,7 @@
 import { nearestHistoryIndex, scaledPrice, type ChartScale, type HistoryPoint } from './bitcoin-chart.ts';
 
-/** Horizontal pixels that share one drawn price. */
-const PIXELS_PER_POINT = 2;
+/** Horizontal pixels that share one drawn price. Wider than the line itself, so sharp swings don't run together. */
+const PIXELS_PER_POINT = 4;
 
 /**
  * Picks the prices the line is drawn through when a range holds more of them than the screen can

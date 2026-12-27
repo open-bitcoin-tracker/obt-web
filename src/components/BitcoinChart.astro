@@ -51,12 +51,12 @@ const lastDate = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short'
           <clipPath id="price-plot"><rect data-chart-plot-clip x="0" y="-100000" width={1200 - PRICE_CHART_INSET.right} height="200000" /></clipPath>
         </defs>
         <g clip-path="url(#price-plot)">
-          <path data-chart-line d={paths.line} fill="none" stroke="var(--color-accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+          <path data-chart-line d={paths.line} fill="none" stroke="var(--color-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
         </g>
         <g data-chart-marker visibility="hidden" pointer-events="none" aria-hidden="true">
           <line data-chart-marker-line stroke="url(#price-marker-fade)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
           <g data-chart-marker-point>
-            <circle data-chart-marker-dot r="5" fill="#fff" stroke="var(--color-accent)" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <circle data-chart-marker-dot r="5" fill="#fff" stroke="var(--color-accent)" stroke-width="3" vector-effect="non-scaling-stroke" />
           </g>
         </g>
       </svg>
