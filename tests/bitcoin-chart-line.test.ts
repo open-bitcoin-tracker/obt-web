@@ -8,11 +8,11 @@ import { chartPositions, chartViewport, DAY_MS, leadInDuration, lineExtent, pars
 
 const history = parseHistory(readFileSync(new URL('../public/data/btc-history.csv', import.meta.url), 'utf8'));
 
-test('long ranges draw about one real price every four pixels and keep the ends and peaks', () => {
+test('long ranges draw evenly spaced real prices and keep the ends and peaks', () => {
   const points = Array.from({ length: 6000 }, (_, i) => ({ time: i * 1000, price: 100 + Math.sin(i / 200) * 10 + (i === 3210 ? 60 : 0) }));
   const simplifier = new LineSimplifier();
   const kept = simplifier.indicesFor(points, 'linear', 5_999_000, 400);
-  assert.ok(kept.length > 65 && kept.length < 150, String(kept.length));
+  assert.ok(kept.length > 104 && kept.length < 124, String(kept.length));
   assert.equal(kept[0], 0);
   assert.equal(kept.at(-1), 5999);
   assert.ok(kept.includes(3210), 'the spike stands out');
@@ -21,8 +21,16 @@ test('long ranges draw about one real price every four pixels and keep the ends 
 });
 
 test('ranges with room for every price keep them all', () => {
-  const points = Array.from({ length: 60 }, (_, i) => ({ time: i * 1000, price: 100 + i % 7 }));
-  assert.equal(new LineSimplifier().indicesFor(points, 'logarithmic', 59_000, 400).length, 60);
+  const points = Array.from({ length: 96 }, (_, i) => ({ time: i * 1000, price: 100 + i % 7 }));
+  assert.equal(new LineSimplifier().indicesFor(points, 'logarithmic', 95_000, 400).length, 96);
+});
+
+test('every long range is equally detailed', () => {
+  for (const days of [365, 730, 1095, 1460, 1825, 2920, 3650, 5900]) {
+    const range = history.slice(-days - 1);
+    const { length } = new LineSimplifier().indicesFor(range, 'linear', days * DAY_MS, 400);
+    assert.ok(length > 104 && length < 124, `${days} days: ${length}`);
+  }
 });
 
 test('the line passes through every pinned point and keeps a neighbour past each end', () => {

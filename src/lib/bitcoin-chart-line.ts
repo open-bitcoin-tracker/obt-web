@@ -1,7 +1,10 @@
 import { nearestHistoryIndex, scaledPrice, type ChartScale, type HistoryPoint } from './bitcoin-chart.ts';
 
-/** Horizontal pixels that share one drawn price. Wider than the line itself, so sharp swings don't run together. */
-const PIXELS_PER_POINT = 4;
+/**
+ * Horizontal pixels that share one drawn price. Wider than the line itself, so sharp swings don't run
+ * together, and about what a day's candles take on a phone, so every range looks equally detailed.
+ */
+const PIXELS_PER_POINT = 3.5;
 
 /**
  * Picks the prices the line is drawn through when a range holds more of them than the screen can
@@ -20,9 +23,9 @@ export class LineSimplifier {
   /** Indices into `points` to draw when `span` milliseconds cover `width` pixels. */
   indicesFor(points: HistoryPoint[], scale: ChartScale, span: number, width: number): number[] {
     if (!points.length || span <= 0 || width <= 0) return [];
-    // Rounded to half powers of two, so a zoom steps through a few groupings
-    // instead of reshaping the line on every frame.
-    const bucket = 2 ** (Math.round(Math.log2(span / width * PIXELS_PER_POINT) * 2) / 2);
+    // Rounded to eighths of a power of two: small changes of span reuse the line, and no range ends
+    // up more than 5% off the spacing.
+    const bucket = 2 ** (Math.round(Math.log2(span / width * PIXELS_PER_POINT) * 8) / 8);
     if (points === this.points && scale === this.scale && bucket === this.bucket) return this.kept;
     this.points = points;
     this.scale = scale;
